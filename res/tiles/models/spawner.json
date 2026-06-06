@@ -1,0 +1,4 @@
+{
+  "active=false": "spawner",
+  "active=true": "active_spawner"
+}

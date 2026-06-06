@@ -1,0 +1,11 @@
+package tiles;
+
+public class TileTagsProvider {
+    public static void init(){
+        TileTags.SPAWNABLE_ON.addTile(Tiles.GRASS, Tiles.BRICKS, Tiles.STONE);
+        TileTags.SPAWNABLE_IN.addTile(Tiles.AIR);
+        TileTags.MODIFICATES_NEIGHBOR_FLUIDS.addTile(Tiles.GRASS);
+        TileTags.REPLACEABLE.addTile(Tiles.WATER);
+        TileTags.FLUID.addTile(Tiles.WATER, Tiles.AIR);
+    }
+}

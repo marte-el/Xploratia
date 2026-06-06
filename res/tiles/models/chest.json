@@ -1,0 +1,5 @@
+{
+  "chest_type=single": "chest",
+  "chest_type=right": "chest_right",
+  "chest_type=left": "chest_left"
+}

@@ -1,0 +1,120 @@
+package world;
+
+import HUD.ItemStack;
+import entity.Entity;
+import entity.EntityType;
+import entity.ItemEntity;
+import entity.Zombie;
+import main.GamePanel;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class EntityManager {
+    World world;
+    public List<Entity> entities = new ArrayList<>();
+    public Chunk chunk;
+
+    public EntityManager(World world, Chunk chunk) {
+        this.chunk = chunk;
+        this.world = world;
+
+    }
+
+    public Entity getEntityAt(int worldX, int worldY) {
+        for (Entity e : entities) {
+
+            if (e.worldX + e.hitHitbox.x < worldX && e.worldX + e.hitHitbox.x + e.hitHitbox.getSize().width > worldX && e.worldY + e.hitHitbox.y < worldY && e.worldY + e.hitHitbox.y + e.hitHitbox.getSize().height > worldY) {
+
+                return e;
+            }
+        }
+        return null;
+    }
+    @Deprecated
+    public void damageEntityAt(int worldX, int worldY) {
+        Entity e = getEntityAt(worldX, worldY);
+
+        if (e != null) {
+            e.health -= 2;
+            if (e.health <= 0) {
+                killEntity(e);
+            }
+        }
+    }
+
+    public void killEntity(Entity e) {
+        entities.remove(e);
+    }
+    public void draw(Graphics2D g2, int camX, int camY) {
+            for (Entity e : new ArrayList<>(entities)) {
+
+                e.draw(g2, camX, camY);
+
+                // DEBUG HITBOX
+                // g2.setColor(Color.RED);
+                // g2.draw(e.hitbox.getBounds(screenX, screenY));
+            }
+    }
+
+    public void update() {
+        List<Entity> entities = List.copyOf(this.entities);
+        for (Entity e : entities) {
+            e.update();
+        }
+        if (!entities.isEmpty()) {
+            Entity e1 = null;
+            for (Entity e : entities) {
+                int localX = Math.floorDiv(e.worldX, GamePanel.tileSize) - chunk.chunkX * chunk.width;
+                int localY = Math.floorDiv(e.worldY, GamePanel.tileSize) - chunk.chunkY * chunk.height;
+                if (localX < 0 || localX > 31 || localY < 0 || localY > 31) {
+                    if (localX < 0) {
+                        world.getChunkAt(chunk.chunkX - 1, chunk.chunkY).addEntity(e);
+                    } else if (localX > 31) {
+                        world.getChunkAt(chunk.chunkX + 1, chunk.chunkY).addEntity(e);
+                    }
+                    if (localY < 0) {
+                        world.getChunkAt(chunk.chunkX, chunk.chunkY - 1).addEntity(e);
+                    } else if (localY > 31) {
+                        world.getChunkAt(chunk.chunkX, chunk.chunkY + 1).addEntity(e);
+                    }
+                    e1 = e;
+                }
+            }
+            if (e1 != null) removeEntity(e1);
+        }
+    }
+
+    public void addEntity(Entity e) {
+        entities.add(e);
+    }
+
+    public void removeEntity(Entity e) {
+        entities.remove(e);
+    }
+
+    public void spawn(EntityType eType, int worldX, int worldY) {
+        Entity e;
+        if (eType == EntityType.ZOMBIE) {
+            e = new Zombie(chunk.world);
+        } else return;
+        e.worldX = worldX;
+        e.worldY = worldY;
+        entities.add(e);
+    }
+
+    public void spawnItem(int worldX, int worldY, ItemStack stack) {
+        ItemEntity itemEnt = new ItemEntity(world, stack);
+
+        itemEnt.worldX = worldX;
+        itemEnt.worldY = worldY;
+        itemEnt.layer = 1;
+
+        entities.add(itemEnt);
+        System.out.println("spawned " + stack.itemName + " " + stack.amount);
+    }
+
+
+
+}

@@ -1,0 +1,6 @@
+{
+  "open=false,hinge=left": "door_closed_left",
+  "open=false,hinge=right": "door_closed_right",
+  "open=true,hinge=left": "door_open_left",
+  "open=true,hinge=right": "door_open_right"
+}

@@ -1,0 +1,77 @@
+package items;
+
+import util.CubeIsoRenderer;
+import main.Registry;
+import tiles.states.models.TileModel;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+public class ItemTextureLoader {
+    public static final Map<Item, BufferedImage> textures = new HashMap<>();
+
+    public static BufferedImage NULL = load(Items.NULL);
+    public static BufferedImage GRASS = load(Items.GRASS);
+    public static BufferedImage BRICKS = loadSimCube(Items.BRICKS);
+    public static BufferedImage DOOR = load(Items.DOOR);
+    public static BufferedImage STONE_SWORD = load(Items.STONE_SWORD);
+    public static BufferedImage SPAWNER = loadSimCube(Items.SPAWNER);
+    public static BufferedImage CHEST = loadCube(Items.CHEST, "chest_item_top", "chest_item_front", "chest_item_side");
+    public static BufferedImage STONE = loadSimCube(Items.STONE);
+    public static BufferedImage STRUCTURE_WAND = load(Items.STRUCTURE_WAND);
+    public static BufferedImage LOOT_CHEST = loadCube(Items.LOOT_CHEST, "chest_item_top", "chest_item_front", "loot_chest_item_side");
+
+    private static <I extends Item> BufferedImage load(I item) {
+        BufferedImage im = null;
+        if (item == Items.NULL || item.name == null) {
+            System.err.println("Item image location is null or Item is NULL");
+            return null;
+        }
+        String path = "items/" + item.name + ".png";
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(path);
+
+        try {
+            if (is != null) im = ImageIO.read(is);
+        } catch (Exception e) {
+            System.out.println("Can't load item image: " + item.name);
+        }
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadCube(I item, String pathTop, String pathLeft, String pathRight) {
+        BufferedImage im = CubeIsoRenderer.renderCube(256, "/tiles/" + pathTop + ".png", "/tiles/" + pathLeft + ".png", "/tiles/" + pathRight + ".png");
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadTopBottomCube(I item) {
+        BufferedImage im = CubeIsoRenderer.renderTopBottomCube(256, "/tiles/" + item.name + ".png", "/tiles/" + item.name + "_side.png");
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadTopBottomCube(I item, String topName, String sideName) {
+        BufferedImage im = CubeIsoRenderer.renderTopBottomCube(256, "/tiles/" + topName + ".png", "/tiles/" + sideName + ".png");
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadSimCube(I item) {
+        BufferedImage im = CubeIsoRenderer.renderSimCube(256, "/tiles/" + item.name + ".png");
+        textures.put(item, im);
+        return im;
+    }
+
+    public static <I extends Item> BufferedImage get(I item) {
+        return textures.get(item);
+    }
+    public static BufferedImage get(String name) {
+        return textures.get(Registry.getItem(name));
+    }
+
+
+}

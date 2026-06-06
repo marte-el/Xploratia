@@ -1,0 +1,18 @@
+package util.loot_tables;
+
+import main.Registry;
+
+public class ChestLootTables {
+
+    public static ChestLootTable SIMPLE_DUNGEON_1 = create(ChestLootTableTypes.SIMPLE_DUNGEON_1);
+    //public static ChestLootTable SIMPLE_DUNGEON_2 = create(ChestLootTableTypes.SIMPLE_DUNGEON_2);
+    //public static ChestLootTable SIMPLE_DUNGEON_3 = create(ChestLootTableTypes.SIMPLE_DUNGEON_3);
+
+    private static ChestLootTable create(ChestLootTableTypes type) {
+        String name = type.name;
+        return Registry.registerChestLootTable(type, new ChestLootTable(name));
+    }
+
+
+
+}

@@ -1,0 +1,45 @@
+package util;
+
+import tiles.states.models.TileModel;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+
+public class GameImages {
+    public static BufferedImage[] breaking = new BufferedImage[5];
+    public static BufferedImage breaking0 = breakingSetup(0);
+    public static BufferedImage breaking1 = breakingSetup(1);
+    public static BufferedImage breaking2 = breakingSetup(2);
+    public static BufferedImage breaking3 = breakingSetup(3);
+    public static BufferedImage breaking4 = breakingSetup(4);
+
+    private static BufferedImage breakingSetup(int type) {
+        BufferedImage scaled = new BufferedImage(32, 32, Transparency.TRANSLUCENT);
+        Graphics2D g2 = scaled.createGraphics();
+
+        String location = "util/images/breaking_" + type + ".png";
+
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(location);
+
+        if (is == null) {
+            System.err.println("Image location resource not found → " + location);
+            return null;
+        }
+        try {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+            g2.drawImage(ImageIO.read(is), 0, 0, 32, 32, null);
+            g2.dispose();
+            breaking[type] = scaled;
+        } catch (Exception e) {
+            System.out.println("Can't load Image: " + location);
+        }
+
+        return scaled;
+    }
+
+    public static BufferedImage getBreakingImage(int imageId) {
+        return breaking[imageId];
+    }
+}
