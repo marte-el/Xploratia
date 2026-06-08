@@ -58,7 +58,7 @@ public class Tile {
     @SuppressWarnings("unchecked")
     public <T extends Tile> ItemStack getDrop(TileBreakOnContext ctx) {
         TileDropTable<T> dt = (TileDropTable<T>) TileDropTables.get(this);
-        return dt.getDrop(ctx);
+        return dt.getRandomDrop(ctx);
     }
 
     public float getBreakingTime() {

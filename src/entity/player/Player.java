@@ -21,7 +21,7 @@ public class Player extends Entity {
     public final int screenX;
     public final int screenY;
     public PlayerActions playerAct;
-    public boolean creative = true;
+    public boolean creative = false;
     public final int mobCap = 15;
     public int mobCount;
     public boolean swordAttacking;

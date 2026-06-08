@@ -14,7 +14,9 @@ public class Tiles {
     public static Tile STONE;
     public static ChestTile CHEST;
     public static LootChest LOOT_CHEST;
-    public static Tree TREE;
+    public static Tree OAK_TREE;
+    public static Tree SPRUCE_TREE;
+    public static Tree BIRCH_TREE;
 
     public static void init() {
         AIR = register(0, "air", new Air(TileBehavior.Properties.of()
@@ -26,7 +28,8 @@ public class Tiles {
                 .hardness(2f)
                 .hasCollision()
                 .L0Placeable()
-                .L1Placeable()));
+                .L1Placeable()
+                .correctTool(ItemTypes.SHOVEL)));
         WATER = register(2, "water", new Water(TileBehavior.Properties.of()
                 .simple()
                 .hardness(-1f)
@@ -37,25 +40,31 @@ public class Tiles {
                 .hasCollision()
                 .L1Placeable()
                 .L0Placeable()
-                .requiresCorrectToolForDrops()));
+                .requiresCorrectToolForDrops()
+                .correctTool(ItemTypes.PICKAXE)));
         DOOR = register(4, "door", new DoorBlock(TileBehavior.Properties.of()
                 .L1Placeable()
                 .hasCollision()
                 .dynamic()
                 .hardness(4f)
-                .usable()));
+                .usable()
+                .correctTool(ItemTypes.AXE)));
         SPAWNER = register(5, "spawner", new SpawnerTile());
 
         STONE = register(6, "stone", new Tile(TileBehavior.Properties.of()
-                .hardness(8f)
+                .hardness(20f)
                 .L1Placeable()
                 .L0Placeable()
                 .simple()
                 .hasCollision()
-                .requiresCorrectToolForDrops()));
+                .requiresCorrectToolForDrops()
+                .correctTool(ItemTypes.PICKAXE)));
         CHEST = register(7, "chest", new ChestTile());
         LOOT_CHEST = register(8, "loot_chest", new LootChest());
-        TREE = register(9, "tree", new Tree(new TileBehavior.Properties().hasCollision().simple().hardness(10).L1Placeable().correctTool(ItemTypes.AXE)));
+
+        OAK_TREE = register(9, "oak_tree", new Tree(new TileBehavior.Properties().hasCollision().simple().hardness(10).L1Placeable().correctTool(ItemTypes.AXE)));
+        SPRUCE_TREE = register(10, "spruce_tree", new Tree(new TileBehavior.Properties().hasCollision().simple().hardness(10).L1Placeable().correctTool(ItemTypes.AXE)));
+        BIRCH_TREE = register(11, "birch_tree", new Tree(new TileBehavior.Properties().hasCollision().simple().hardness(10).L1Placeable().correctTool(ItemTypes.AXE)));
     }
 
     public static <T extends Tile> T getTile(String id) {

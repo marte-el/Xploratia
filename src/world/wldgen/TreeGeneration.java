@@ -1,6 +1,7 @@
 package world.wldgen;
 
 import tiles.Tiles;
+import tiles.Tree;
 import tiles.states.property_enums.TreeTypes;
 import world.Chunk;
 import world.World;
@@ -50,16 +51,12 @@ public class TreeGeneration {
                     if (tileX < chunkStartX || tileX >= chunkEndX) continue;
                     if (tileY < chunkStartY || tileY >= chunkEndY) continue;
                     if (chunk.getTile(tileX - chunk.chunkX * Chunk.defaultSize, tileY - chunk.chunkY * Chunk.defaultSize, 0) == Tiles.GRASS && chunk.getTile(tileX - chunk.chunkX * Chunk.defaultSize, tileY - chunk.chunkY * Chunk.defaultSize, 1) == Tiles.AIR) {
-                        Tiles.TREE.generate(chunk, tileX, tileY, 1, treeType);
+                        Tree.generate(chunk, tileX, tileY, 1, treeType);
 
                     }
                 }
             }
         }
-
-
-
-
     }
 
 }

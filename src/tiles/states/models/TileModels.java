@@ -28,7 +28,9 @@ public class TileModels {
     public static SimpleTileModel STONE = createSimple(Tiles.STONE, "stone");
     public static TileModel<ChestTile> CHEST = create(Tiles.CHEST, "chest");
     public static TileModel<LootChest> LOOT_CHEST = create(Tiles.LOOT_CHEST, "chest");
-    public static TileModel<Tree> TREE = create(Tiles.TREE, "tree");
+    public static SimpleTileModel OAK_TREE = createSimple(Tiles.OAK_TREE, "oak_tree");
+    public static SimpleTileModel SPRUCE_TREE = createSimple(Tiles.SPRUCE_TREE, "spruce_tree");
+    public static SimpleTileModel BIRCH_TREE = createSimple(Tiles.BIRCH_TREE, "birch_tree");
 
 
     private static <T extends Tile> TileModel<T> create(T tile, String name) {

@@ -24,6 +24,10 @@ public class ItemTextureLoader {
     public static BufferedImage STRUCTURE_WAND = load(Items.STRUCTURE_WAND);
     public static BufferedImage LOOT_CHEST = loadCube(Items.LOOT_CHEST, "chest_item_top", "chest_item_front", "loot_chest_item_side");
 
+    public static BufferedImage OAK_LOG = load(Items.OAK_LOG);
+    public static BufferedImage SPRUCE_LOG = load(Items.SPRUCE_LOG);
+    public static BufferedImage BIRCH_LOG = load(Items.BIRCH_LOG);
+
     private static <I extends Item> BufferedImage load(I item) {
         BufferedImage im = null;
         if (item == Items.NULL || item.name == null) {

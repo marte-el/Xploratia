@@ -5,6 +5,7 @@ import HUD.ItemStack;
 import entity.EntityType;
 import entity.player.Player;
 import entity.player.actions.TileBreakOnContext;
+import items.ItemTypes;
 import items.Items;
 import main.GamePanel;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +26,7 @@ public class ChestTile extends Tile {
     public static EnumProperty<ChestType> CHEST_TYPE = TileStatesProperties.CHEST_TYPE;
 
     public ChestTile() {
-        super(TileBehavior.Properties.of().hasCollision().L1Placeable().L0Placeable().usable());
+        super(TileBehavior.Properties.of().hasCollision().L1Placeable().L0Placeable().usable().correctTool(ItemTypes.AXE));
         possibleStates.add(FACING);
         possibleStates.add(CHEST_TYPE);
     }

@@ -195,7 +195,8 @@ public class PlayerActions {
         if (!(lastClickTileL0.hasTag(TileTags.FLUID) && lastClickTileL1 == Tiles.AIR)) {
             breakingTicks++;
             // hardness 0 - 30 → ticksPerStep between 1 - 6
-            int ticksPerStep = (int) Math.max(1, tile.getBreakingTime() / stepsToBreak);
+            float breakingTime = tile.getBreakingTime();
+            int ticksPerStep = Math.max(1, Math.round(breakingTime / stepsToBreak));
             breakingProgress = Math.min(breakingTicks / ticksPerStep, stepsToBreak);
             breakingTileCoordinate.x = lastClickTileX;
             breakingTileCoordinate.y = lastClickTileY;

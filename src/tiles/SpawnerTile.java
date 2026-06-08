@@ -3,6 +3,7 @@ package tiles;
 import entity.EntityType;
 import entity.player.Player;
 import entity.player.actions.TileBreakOnContext;
+import items.ItemTypes;
 import org.jetbrains.annotations.Nullable;
 import tiles.states.TileStateContext;
 import tiles.states.models.TileModels;
@@ -18,7 +19,7 @@ public class SpawnerTile extends Tile {
 
 
     public SpawnerTile() {
-        super(new TileBehavior.Properties().hasCollision().L1Placeable().hardness(50));
+        super(new TileBehavior.Properties().hasCollision().L1Placeable().hardness(50).correctTool(ItemTypes.PICKAXE));
 
         this.possibleStates.add(ACTIVE);
     }

@@ -17,6 +17,11 @@ public class Items {
     public static Item STRUCTURE_WAND = registerItem(8, "structure_wand", new Item("structure_wand", new Item.Properties().setMaxStack(1).setType(ItemTypes.SPECIAL)));
     public static TileItem<LootChest> LOOT_CHEST = registerTileItem(9, "loot_chest", Tiles.LOOT_CHEST, new Item.Properties().setMaxStack(1));
 
+    public static Item OAK_LOG = registerItem(10, "oak_log", new Item("oak_log", new Item.Properties().setMaxStack(32).setType(ItemTypes.ITEM)));
+    public static Item SPRUCE_LOG = registerItem(11, "spruce_log", new Item("spruce_log", new Item.Properties().setMaxStack(32).setType(ItemTypes.ITEM)));
+    public static Item BIRCH_LOG = registerItem(12, "birch_log", new Item("birch_log", new Item.Properties().setMaxStack(32).setType(ItemTypes.ITEM)));
+
+
 
     public static Item registerItem(int id, String name, Item item) {
         return Registry.registerItem(id, name, item);
