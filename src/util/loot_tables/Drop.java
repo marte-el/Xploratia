@@ -9,17 +9,12 @@ import java.util.Random;
 public class Drop {
 
     Item item;
-    int weight, min, max;
-    ItemTypes tool;
-    ToolAndWeaponsLevels level;
+    int min, max;
 
-    public Drop(Item item, int min, int max, int weight, ItemTypes tool, ToolAndWeaponsLevels level) {
+    public Drop(Item item, int min, int max) {
         this.item = item;
         this.min = min;
         this.max = max;
-        this.tool = tool;
-        this.level = level;
-        this.weight = weight;
     }
 
     public int getRandomAmount(Random random) {

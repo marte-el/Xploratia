@@ -1,7 +1,6 @@
 package entity;
 
 import main.GamePanel;
-import world.Node;
 import world.World;
 
 import java.awt.*;
@@ -85,7 +84,7 @@ public class Zombie extends Entity {
         if (pathCounter > 30 && world.getGp().colChecker.hasLineOfSight(this, world.getPlayer()) && dist < viewRangePix * viewRangePix) {
             pathCounter = 0;
             target = world.getPlayer();
-            getPathTo(world.getPlayer().worldX+tileSize/2, world.getPlayer().worldY+tileSize/2);
+            if (!world.getPlayer().creative) getPathTo(world.getPlayer().worldX+tileSize/2, world.getPlayer().worldY+tileSize/2);
             /*for (int i = 0; i < path.size(); i++) {
                 System.out.println(i + ": " + path.get(i).worldX + ", " + path.get(i).worldY);
             }*/

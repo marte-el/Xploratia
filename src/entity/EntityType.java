@@ -20,4 +20,12 @@ public enum EntityType {
         };
     }
 
+    public static EntityType getEntityType(String name) {
+        return switch (name) {
+            case "zombie" -> ZOMBIE;
+            case "item" -> ITEM;
+            default -> null;
+        };
+    }
+
 }

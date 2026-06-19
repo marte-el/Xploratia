@@ -1,0 +1,13 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "oak_log",
+          "amount": 1
+        }
+      ],
+      "result_amount": 6
+    }
+  ]
+}

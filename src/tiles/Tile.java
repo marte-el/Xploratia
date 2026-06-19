@@ -5,6 +5,7 @@ import entity.EntityType;
 import entity.player.Player;
 import entity.player.actions.TileBreakOnContext;
 import items.ItemTypes;
+import items.Tool;
 import main.GamePanel;
 import org.jetbrains.annotations.Nullable;
 import tiles.states.Property;
@@ -50,18 +51,24 @@ public class Tile {
     }
     public void breakDropT(Player player, int tileX, int tileY, int layer, TileBreakOnContext ctx) {
         breakT(player, tileX, tileY, layer);
-        player.give(getDrop(ctx));
+        for (ItemStack stack : getDrop(ctx)) {
+            player.give(stack);
+        }
     }
 
     public <T extends Tile> void update(World wld, int tileX, int tileY, int layer) {}
 
     @SuppressWarnings("unchecked")
-    public <T extends Tile> ItemStack getDrop(TileBreakOnContext ctx) {
+    public <T extends Tile> List<ItemStack> getDrop(TileBreakOnContext ctx) {
         TileDropTable<T> dt = (TileDropTable<T>) TileDropTables.get(this);
-        return dt.getRandomDrop(ctx);
+        return dt.getDrop(ctx);
     }
 
     public float getBreakingTime() {
         return this.hardness * GamePanel.hardnessMultiplier;
+    }
+
+    public float getBreakingTime(Tool tool) {
+        return this.hardness * GamePanel.hardnessMultiplier / tool.getBreakingBoost();
     }
 }

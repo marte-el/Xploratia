@@ -38,7 +38,9 @@ public class ItemEntity extends Entity {
 
     @Override
     public void update() {
+        System.out.println("upd");
         if (CollisionChecker.intersects(world.getPlayer(), this)) {
+            System.out.println("intersects");
             pickUp(world.getPlayer());
         }
     }

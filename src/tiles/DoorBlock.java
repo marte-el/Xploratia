@@ -44,8 +44,6 @@ public class DoorBlock extends Tile {
         TileStateContext newCtx = model.findState(OPEN, !current, ctx);
         world.setMeta(worldX, worldY, 1, model.getMeta(newCtx));
 
-        c.dirty = true;
-        c.dirtySave = true;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package main;
 
+import HUD.crafting.CraftingRecipe;
 import items.Item;
 import items.TileItem;
 import tiles.Tile;
@@ -7,6 +8,8 @@ import util.BiMap;
 import util.loot_tables.ChestLootTable;
 import util.loot_tables.ChestLootTableTypes;
 import util.loot_tables.TileDropTable;
+
+import java.util.List;
 
 public class Registry {
 
@@ -17,8 +20,23 @@ public class Registry {
     private static final BiMap<String, Integer> itemNameId = new BiMap<>();
 
     private static final BiMap<Tile, TileDropTable<?>> TILE_DROP_TABLES = new BiMap<>();
-
     private static final BiMap<ChestLootTableTypes, ChestLootTable> CHEST_LOOT_TABLES = new BiMap<>();
+
+    private static final BiMap<Item, CraftingRecipe> CRAFTING_RECIPES = new BiMap<>();
+
+    public static CraftingRecipe registerCraftingRecipe(Item item) {
+        CraftingRecipe recipe = new CraftingRecipe(getItemName(item));
+        CRAFTING_RECIPES.put(item, recipe);
+        return recipe;
+    }
+
+    public static List<CraftingRecipe> getCraftingRecipes() {
+        return CRAFTING_RECIPES.values().stream().toList();
+    }
+
+    public static CraftingRecipe getCraftingRecipe(Item item) {
+        return CRAFTING_RECIPES.get(item);
+    }
 
 
     public static ChestLootTable registerChestLootTable(ChestLootTableTypes lootTableType, ChestLootTable lootTable) {
@@ -47,7 +65,7 @@ public class Registry {
         return (T) tile;
     }
 
-    public static Item registerItem(int id, String name, Item item) {
+    public static <I extends Item> I registerItem(int id, String name, I item) {
         itemNameId.put(name, id);
         ITEMS.put(name, item);
         return item;

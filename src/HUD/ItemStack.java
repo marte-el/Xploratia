@@ -39,4 +39,9 @@ public class ItemStack {
         item = Registry.getItem(itemName);
         maxStack = item.maxStack;
     }
+
+    public Item getItem() {
+        item = Registry.getItem(itemName);
+        return item;
+    }
 }

@@ -1,6 +1,8 @@
 package main;
 
 import HUD.HotbarPanel;
+import HUD.crafting.Recipes;
+import items.ItemTagsProvider;
 import tiles.Tiles;
 import tiles.TileTagsProvider;
 
@@ -18,6 +20,8 @@ public class Main {
         // ----- Loaders -----
         Tiles.init();
         TileTagsProvider.init();
+        ItemTagsProvider.init();
+        Recipes.init();
         try {
             Class.forName("util.loot_tables.ChestLootTables");
         } catch (Exception e) {
@@ -38,6 +42,9 @@ public class Main {
         // ----- Inventory -----
         layeredPane.add(gamePanel.player.inventoryPanel, Integer.valueOf(2));
         gamePanel.player.inventoryPanel.setBounds((gamePanel.getWidth()/2)-244, (gamePanel.getHeight()/2)-300, 488, 500);
+        // ----- Crafting Panel -----
+        layeredPane.add(gamePanel.player.craftingPanel, Integer.valueOf(2));
+        gamePanel.player.craftingPanel.setBounds(gamePanel.player.inventoryPanel.getX() - 420, gamePanel.player.inventoryPanel.getY(), 410, 600);
         // ----- Health Panel -----
         layeredPane.add(gamePanel.player.healthPanel, Integer.valueOf(1));
 

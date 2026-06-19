@@ -3,16 +3,30 @@
     {
       "tool": "default",
       "level": 0,
-      "item": "birch_log",
-      "weight": 1,
-      "count": {"min": 1, "max": 2}
+      "drops": [
+        {
+        "item": "birch_log",
+        "count": {"min": 1, "max": 2}
+        },
+        {
+          "item": "leaves",
+          "count": {"min": 8, "max": 12}
+        }
+      ]
     },
     {
       "tool": "axe",
-      "level": 0,
-      "item": "birch_log",
-      "weight": 1,
-      "count": {"min": 2, "max": 6}
+      "level": 1,
+      "drops": [
+        {
+          "item": "birch_log",
+          "count": {"min": 2, "max": 6}
+        },
+        {
+          "item": "leaves",
+          "count": {"min": 16, "max": 20}
+        }
+      ]
     }
   ]
 }

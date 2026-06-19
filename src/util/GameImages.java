@@ -15,6 +15,11 @@ public class GameImages {
     public static BufferedImage breaking3 = breakingSetup(3);
     public static BufferedImage breaking4 = breakingSetup(4);
 
+    public static BufferedImage craftingButton = setup("craft_button");
+    public static BufferedImage disabledCraftingButton = translucentSetup("craft_button");
+    public static BufferedImage pressedCraftingButton = setup("craft_button_pressed");
+
+
     private static BufferedImage breakingSetup(int type) {
         BufferedImage scaled = new BufferedImage(32, 32, Transparency.TRANSLUCENT);
         Graphics2D g2 = scaled.createGraphics();
@@ -28,10 +33,56 @@ public class GameImages {
             return null;
         }
         try {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.6f));
             g2.drawImage(ImageIO.read(is), 0, 0, 32, 32, null);
             g2.dispose();
             breaking[type] = scaled;
+        } catch (Exception e) {
+            System.out.println("Can't load Image: " + location);
+        }
+
+        return scaled;
+    }
+
+    private static BufferedImage translucentSetup(String name) {
+        BufferedImage scaled = new BufferedImage(70, 70, Transparency.TRANSLUCENT);
+        Graphics2D g2 = scaled.createGraphics();
+        String location = "util/images/" + name + ".png";
+
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(location);
+
+        if (is == null) {
+            System.err.println("Image location resource not found → " + location);
+            return null;
+        }
+        try {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+            g2.drawImage(ImageIO.read(is), 0, 0, 70, 70, null);
+            g2.dispose();
+
+        } catch (Exception e) {
+            System.out.println("Can't load Image: " + location);
+        }
+
+        return scaled;
+    }
+
+
+    private static BufferedImage setup(String name) {
+        BufferedImage scaled = new BufferedImage(70, 70, Transparency.TRANSLUCENT);
+        Graphics2D g2 = scaled.createGraphics();
+        String location = "util/images/" + name + ".png";
+
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(location);
+
+        if (is == null) {
+            System.err.println("Image location resource not found → " + location);
+            return null;
+        }
+        try {
+            g2.drawImage(ImageIO.read(is), 0, 0, 70, 70, null);
+            g2.dispose();
+
         } catch (Exception e) {
             System.out.println("Can't load Image: " + location);
         }

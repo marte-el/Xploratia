@@ -103,6 +103,13 @@ public class TileModel <T extends Tile> implements Model {
         throw new IllegalArgumentException("State not found");
     }
 
+    public boolean hasFacing() {
+        for (Property<?> prop : tile.possibleStates) {
+            if (prop == TileStatesProperties.FACING) return true;
+        }
+        return false;
+    }
+
     private String findImagePath(Map<String, String> jsonMap, TileStateContext ctx) {
         for (Map.Entry<String, String> entry : jsonMap.entrySet()) {
             Map<String, String> jsonState = parseStateKey(entry.getKey()); // "open=false,hinge=left" → map

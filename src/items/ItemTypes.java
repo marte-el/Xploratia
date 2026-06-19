@@ -2,6 +2,7 @@ package items;
 
 public enum ItemTypes {
     NO_CORRECT_TOOL,
+    NanO,
     ITEM,
     TILE_ITEM,
     SPECIAL,

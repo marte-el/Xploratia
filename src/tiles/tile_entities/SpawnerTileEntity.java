@@ -7,10 +7,12 @@ import tiles.TileTags;
 import tiles.Tiles;
 import world.World;
 
+import javax.swing.*;
 import java.awt.*;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.Objects;
 
 public class SpawnerTileEntity extends TileEntity {
 
@@ -20,13 +22,36 @@ public class SpawnerTileEntity extends TileEntity {
     public boolean activated = false;
     public EntityType mob;
     public Hitbox spawnArea = new Hitbox();
+    public int spawnAreaRadius;
 
     public SpawnerTileEntity(int posX, int posY, int layer, EntityType entityType, World world) {
         super(posX, posY, layer, world);
-        if (entityType == null) this.mob = EntityType.ZOMBIE;
+        String mobName = JOptionPane.showInputDialog(null, "Insert the name of the mob to spawn: ", "Spawner", JOptionPane.QUESTION_MESSAGE);
+        int radius = Integer.parseInt(JOptionPane.showInputDialog(null, "Insert the radius of the spawner: ", "Spawner", JOptionPane.QUESTION_MESSAGE));
+        if (entityType == null) this.mob = EntityType.getEntityType(mobName);
         else this.mob = entityType;
-        spawnArea.setRelativePos(-4*GamePanel.tileSize, -4*GamePanel.tileSize);
-        spawnArea.setSize(8* GamePanel.tileSize, 8*GamePanel.tileSize);
+        if (radius == -1) {
+            spawnArea.setRelativePos(-4 * GamePanel.tileSize, -4 * GamePanel.tileSize);
+            spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
+        } else {
+            spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+        }
+
+    }
+
+    public SpawnerTileEntity(int posX, int posY, int layer, EntityType entityType, World world, int radius) {
+        super(posX, posY, layer, world);
+        this.mob = entityType;
+        if (radius == -1) {
+            spawnArea.setRelativePos(-4 * GamePanel.tileSize, -4 * GamePanel.tileSize);
+            spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
+        } else {
+            spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+        }
+        this.spawnAreaRadius = radius;
+
     }
 
 
@@ -52,6 +77,7 @@ public class SpawnerTileEntity extends TileEntity {
         dos.writeInt(posY);
         dos.writeInt(layer);
         dos.writeInt(EntityType.getIntEntityType(mob));
+        dos.writeInt(spawnAreaRadius);
     }
 
     @Override
@@ -60,11 +86,28 @@ public class SpawnerTileEntity extends TileEntity {
         posY = dis.readInt();
         layer = dis.readInt();
         mob = EntityType.getEntityType(dis.readInt());
+        setSpawnAreaRadius(dis.readInt());
+
     }
 
     @Override
     public String getType() {
         return "spawner";
+    }
+
+    private void setSpawnAreaRadius(int radius) {
+        if (radius == -1) {
+            spawnArea.setRelativePos(-4 * GamePanel.tileSize, -4 * GamePanel.tileSize);
+            spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
+        } else {
+            spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+        }
+    }
+
+    @Override
+    public TileEntity copy() {
+        return new SpawnerTileEntity(posX, posY, layer, mob, world, spawnAreaRadius);
     }
 
     @Override

@@ -110,6 +110,8 @@ public class EntityManager {
         itemEnt.worldX = worldX;
         itemEnt.worldY = worldY;
         itemEnt.layer = 1;
+        itemEnt.colHitbox.setDefaultHitHitbox();
+        itemEnt.hitHitbox.setDefaultHitHitbox();
 
         entities.add(itemEnt);
         System.out.println("spawned " + stack.itemName + " " + stack.amount);

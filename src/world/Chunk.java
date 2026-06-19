@@ -1,6 +1,7 @@
 package world;
 
 import entity.Entity;
+import entity.Node;
 import main.GamePanel;
 import main.Registry;
 import tiles.*;
@@ -23,13 +24,24 @@ public class Chunk implements Serializable {
     public int[] palette;
     public int[] blockData;
     public BufferedImage buffer, backBuffer;
-    public boolean dirty = true;
-    public boolean dirtySave = true;
+    public boolean dirty = false;
+    public boolean dirtySave = false;
     public int[] blockMeta;
     public EntityManager eManager;
     public TileEntityManager tileEntityManager;
     public Node[] node;
     World world;
+
+    public World getWorld() {
+        return world;
+    }
+
+    public void setDirty() {
+        if (!this.dirty) {
+            this.dirty = true;
+            world.addChunkTask(this::rebuild);
+        }
+    }
 
     public Chunk(int chunkX, int chunkY, int width, int height, int layers, int[] palette, int[] blockData, int[] blockMeta, GamePanel gp) {
         this.gp = gp;
@@ -94,7 +106,6 @@ public class Chunk implements Serializable {
         }
         bg2.dispose();
 
-        bg2.dispose();
 
         // Swap atòmic
         BufferedImage temp = buffer;
@@ -124,13 +135,13 @@ public class Chunk implements Serializable {
         return blockMeta[index];
     }
 
-    public void setBlock(int x, int y, int layer, String name) {
+    public void setTile(int x, int y, int layer, String name) {
         int index = getIndex(x, y, layer);
         int tileId = Registry.getTileId(name);
         for (int i = 0; i < palette.length; i++) {
             if (palette[i] == tileId) {
                 blockData[index] = i;
-                dirty = true;
+                setDirty();
                 dirtySave = true;
                 return;
             }
@@ -145,7 +156,7 @@ public class Chunk implements Serializable {
     public void setMeta(int x, int y, int layer, int meta) {
         int index = getIndex(x, y, layer);
         blockMeta[index] = meta;
-        this.dirty = true;
+        setDirty();
         this.dirtySave = true;
     }
 
@@ -154,19 +165,20 @@ public class Chunk implements Serializable {
     }
 
     public void removeTile(int x, int y, int layer) {
-        setBlock(x, y, layer, "air");
+        setTile(x, y, layer, "air");
     }
 
     public void update() {
         eManager.update();
         tileEntityManager.update();
     }
-    protected <T extends Tile> void updateGenerated() {
+    public  <T extends Tile> void updateGenerated() {
         for (int l = 0; l<layers; l++){
             for (int y = 0; y<height; y++) {
                 for (int x = 0; x<width; x++) {
                     T t = getTile(x, y, l);
                     if (null != t) {
+                        if (!t.hasTag(TileTags.NEEDS_UPDATE_ON_GENERATE)) continue;
                         int newX = chunkX*width+x;
                         int newY = chunkY*height+y;
                         t.update(world, newX, newY, l);

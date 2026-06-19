@@ -15,7 +15,7 @@ import java.util.Objects;
 public class InventoryPanel extends JPanel {
     Player player;
     KeyHandler keyH;
-    public InventorySlot[] slots = new InventorySlot[27];
+    public InventorySlot[] slots = new InventorySlot[22];
     Inventory inv;
     public boolean open = false;
     Map<Integer, Point> coordinates = new HashMap<>();
@@ -30,6 +30,7 @@ public class InventoryPanel extends JPanel {
         this.setVisible(false);
         this.setLayout(null);
         this.setBackground(Color.WHITE);
+        setOpaque(false);
         loadCoordinates();
         this.player = player;
         this.inv = player.inventory;
@@ -49,7 +50,7 @@ public class InventoryPanel extends JPanel {
 
     public void open() {
         this.setVisible(true);
-        this.setOpaque(true);
+        player.craftingPanel.open();
         open = true;
         update();
     }
@@ -59,7 +60,7 @@ public class InventoryPanel extends JPanel {
         pickedImage = null;
         update();
         this.setVisible(false);
-        this.setOpaque(false);
+        player.craftingPanel.close();
         open = false;
     }
 
@@ -67,16 +68,18 @@ public class InventoryPanel extends JPanel {
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
-
+        g2.setColor(Color.WHITE);
+        g2.fillRoundRect(0, 0, this.getWidth(), this.getHeight(), 25, 25);
 
         drawIndividualSlot(g2, 0);
         drawIndividualSlot(g2, 1);
         drawIndividualSlot(g2, 2);
         drawIndividualSlot(g2, 3);
-
+        InventorySlot slotOn = null;
         for (int i = 4; i < 22; i++) {
             drawSlot(g2, i);
             slots[i].update();
+            if (slots[i].mouseOn) slotOn = slots[i];
         }
 
         if (keyH.leftClickPressed) {
@@ -94,8 +97,19 @@ public class InventoryPanel extends JPanel {
         updatePickedItemIm();
         if (!Objects.equals(pickedName, nullIt)) {
             g2.drawImage(pickedImage, MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x - pickedImage.getWidth()/2, MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y - pickedImage.getHeight()/2, null);
-        }
+        } else {
+            if (slotOn != null) {
+                BufferedImage descriptionImage = getSlotInfoImage(slotOn);
+                if (descriptionImage != null) {
+                    int x = MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x;
+                    int y = MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y;
+                    if (x + descriptionImage.getWidth() >= this.getWidth()) x -= descriptionImage.getWidth();
+                    if (y + descriptionImage.getHeight() >= this.getHeight()) y -= descriptionImage.getHeight();
+                    g2.drawImage(descriptionImage, x, y, descriptionImage.getWidth(), descriptionImage.getHeight(), null);
+                }
+            }
 
+        }
         g2.dispose();
     }
 
@@ -193,6 +207,26 @@ public class InventoryPanel extends JPanel {
             g2.drawImage(slots[s].img, coordinates.get(s).x, coordinates.get(s).y, null);
             slots[s].mouseOn = false;
         }
+    }
+
+    protected BufferedImage getSlotInfoImage(InventorySlot slot) {
+        ItemStack stack = slot.stack;
+        if (stack.item == Items.NULL || stack.amount <= 0) return null;
+        Font font = new Font("Arial", Font.BOLD, 20);
+        FontMetrics fm = getFontMetrics(font);
+        int width = fm.stringWidth(stack.itemName) + 25;
+        int height = fm.getHeight() + 10;
+        BufferedImage image = new BufferedImage(width, height, Transparency.TRANSLUCENT);
+        Graphics2D g2 = image.createGraphics();
+        g2.setColor(new Color(0, 0, 30));
+        g2.fillRoundRect(0, 0, width, height, 10, 10);
+        g2.setColor(new Color(170, 180, 255));
+        g2.drawRoundRect(0, 0, width, height, 10, 10);
+        g2.setFont(font);
+        g2.setColor(Color.WHITE);
+        g2.drawString(stack.itemName, 15, height - 10);
+
+        return image;
     }
 
     private boolean isOnSlot() {

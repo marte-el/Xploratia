@@ -38,6 +38,11 @@ public class SimpleTileModel implements Model {
     }
 
     @Override
+    public boolean hasFacing() {
+        return false;
+    }
+
+    @Override
     public BufferedImage getImage(TileStateContext ctx) {
         return image;
     }

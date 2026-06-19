@@ -14,7 +14,7 @@ public class ItemTextureLoader {
     public static final Map<Item, BufferedImage> textures = new HashMap<>();
 
     public static BufferedImage NULL = load(Items.NULL);
-    public static BufferedImage GRASS = load(Items.GRASS);
+    public static BufferedImage GRASS = loadTopBottomCube(Items.GRASS);
     public static BufferedImage BRICKS = loadSimCube(Items.BRICKS);
     public static BufferedImage DOOR = load(Items.DOOR);
     public static BufferedImage STONE_SWORD = load(Items.STONE_SWORD);
@@ -27,6 +27,27 @@ public class ItemTextureLoader {
     public static BufferedImage OAK_LOG = load(Items.OAK_LOG);
     public static BufferedImage SPRUCE_LOG = load(Items.SPRUCE_LOG);
     public static BufferedImage BIRCH_LOG = load(Items.BIRCH_LOG);
+
+    public static BufferedImage BIRCH_PLANKS = loadSimCube(Items.BIRCH_PLANKS);
+    public static BufferedImage OAK_PLANKS = loadSimCube(Items.OAK_PLANKS);
+    public static BufferedImage SPRUCE_PLANKS = loadSimCube(Items.SPRUCE_PLANKS);
+
+    public static BufferedImage STICK = load(Items.STICK);
+
+    public static BufferedImage WOODEN_PICKAXE = load(Items.WOODEN_PICKAXE);
+    public static BufferedImage WOODEN_SWORD = load(Items.WOODEN_SWORD);
+    public static BufferedImage STONE_PICKAXE = load(Items.STONE_PICKAXE);
+    public static BufferedImage IRON_PICKAXE = load(Items.IRON_PICKAXE);
+    public static BufferedImage IRON_SWORD = load(Items.IRON_SWORD);
+    public static BufferedImage WOODEN_AXE = load(Items.WOODEN_AXE);
+    public static BufferedImage STONE_AXE = load(Items.STONE_AXE);
+    public static BufferedImage IRON_AXE = load(Items.IRON_AXE);
+
+    public static BufferedImage LEAVES = load(Items.LEAVES);
+    public static BufferedImage PLANT_FIBER = load(Items.PLANT_FIBER);
+    public static BufferedImage ROPE = load(Items.ROPE);
+
+    public static BufferedImage STRUCTURE_VOID = load(Items.STRUCTURE_VOID);
 
     private static <I extends Item> BufferedImage load(I item) {
         BufferedImage im = null;

@@ -7,5 +7,6 @@ public class TileTagsProvider {
         TileTags.MODIFICATES_NEIGHBOR_FLUIDS.addTile(Tiles.GRASS);
         TileTags.REPLACEABLE.addTile(Tiles.WATER);
         TileTags.FLUID.addTile(Tiles.WATER, Tiles.AIR);
+        TileTags.NEEDS_UPDATE_ON_GENERATE.addTile(Tiles.WATER, Tiles.AIR);
     }
 }

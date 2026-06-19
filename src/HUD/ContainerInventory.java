@@ -21,6 +21,13 @@ public class ContainerInventory {
         }
     }
 
+    public void copyOf(ContainerInventory ci) {
+        int noSlots = Math.min(size, ci.size);
+        for (int i = 0; i < noSlots; i++) {
+            stacks[i] = new ItemStack(ci.stacks[i].itemName, ci.stacks[i].amount);
+        }
+    }
+
     public void addItemStack(String nameId, int amount) {
         int firstEmpty = -1;
         int maxStack = Items.getItem(nameId).maxStack;

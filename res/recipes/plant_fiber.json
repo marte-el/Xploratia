@@ -1,0 +1,13 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "leaves",
+          "amount": 2
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

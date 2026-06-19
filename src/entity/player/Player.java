@@ -1,6 +1,8 @@
 package entity.player;
 
 import HUD.*;
+import HUD.crafting.CraftingPanel;
+import HUD.crafting.CraftingResource;
 import entity.Direction;
 import entity.Entity;
 import entity.player.actions.PlayerActions;
@@ -21,7 +23,7 @@ public class Player extends Entity {
     public final int screenX;
     public final int screenY;
     public PlayerActions playerAct;
-    public boolean creative = false;
+    public boolean creative = true;
     public final int mobCap = 15;
     public int mobCount;
     public boolean swordAttacking;
@@ -34,6 +36,7 @@ public class Player extends Entity {
     public Inventory inventory;
     public HealthPanel healthPanel;
     public InventoryPanel inventoryPanel;
+    public CraftingPanel craftingPanel;
 
     public Player(World world) {
         super(world, "Borpanzz");
@@ -44,6 +47,7 @@ public class Player extends Entity {
         this.knockbackCapacity = 8;
         this.inventory = new Inventory(this);
         this.inventoryPanel = new InventoryPanel(this);
+        this.craftingPanel = new CraftingPanel(this);
         this.hotbarPanel = new HotbarPanel(this);
         this.healthPanel = new HealthPanel(this);
         colHitbox.setDefaultColHitbox();
@@ -216,6 +220,12 @@ public class Player extends Entity {
 
     public void give(ItemStack itemStack) {
         inventory.addItemStack(itemStack);
+        inventoryPanel.update();
+        hotbarPanel.dirty = true;
+    }
+
+    public void removeCraftRes(CraftingResource resource) {
+        inventory.removeCraftingResource(resource);
         inventoryPanel.update();
         hotbarPanel.dirty = true;
     }

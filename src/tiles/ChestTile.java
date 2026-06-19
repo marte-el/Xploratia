@@ -26,7 +26,7 @@ public class ChestTile extends Tile {
     public static EnumProperty<ChestType> CHEST_TYPE = TileStatesProperties.CHEST_TYPE;
 
     public ChestTile() {
-        super(TileBehavior.Properties.of().hasCollision().L1Placeable().L0Placeable().usable().correctTool(ItemTypes.AXE));
+        super(TileBehavior.Properties.of().hasCollision().L1Placeable().L0Placeable().usable().hardness(6f).correctTool(ItemTypes.AXE));
         possibleStates.add(FACING);
         possibleStates.add(CHEST_TYPE);
     }
@@ -72,6 +72,7 @@ public class ChestTile extends Tile {
 
         super.place(player, tileX, tileY, layer, stateContext, placeContext, entityType);
         chunk.tileEntityManager.addTileEntity(new ChestTileEntity(tileX, tileY, layer, world));
+        System.out.println("no null " + tileX + " " + tileY + " " + layer);
 
         if (stateContext != null && placeContext == null) {
             world.setMeta(tileX, tileY, layer, TileModels.CHEST.getMeta(stateContext));
@@ -111,9 +112,6 @@ public class ChestTile extends Tile {
 
     @Override
     public void breakDropT(Player player, int tileX, int tileY, int layer, TileBreakOnContext ctx) {
-        World world = player.getWorld();
-        Chunk chunk = world.getChunkIn(tileX, tileY);
-        chunk.tileEntityManager.removeTileEntityAt(tileX, tileY, layer);
         super.breakDropT(player, tileX, tileY, layer, ctx);
     }
 

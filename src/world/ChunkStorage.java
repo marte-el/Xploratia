@@ -3,8 +3,10 @@ package world;
 import entity.EntityType;
 import main.GamePanel;
 import tiles.tile_entities.ChestTileEntity;
+import tiles.tile_entities.LootChestTileEntity;
 import tiles.tile_entities.SpawnerTileEntity;
 import tiles.tile_entities.TileEntity;
+import util.loot_tables.ChestLootTableTypes;
 
 import java.io.*;
 import java.sql.*;
@@ -88,7 +90,9 @@ public class ChunkStorage {
             ResultSet rs = stmt.executeQuery();
 
             if (!rs.next()) return null; // chunk doesn't already exist
-            return deserialize(rs.getBytes("data"), x, y, gp);
+            Chunk chunk = deserialize(rs.getBytes("data"), x, y, gp);
+            chunk.setDirty();
+            return chunk;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -152,10 +156,11 @@ public class ChunkStorage {
         }
     }
 
-    private TileEntity createTileEntity(String type, World world) {
+    public static TileEntity createTileEntity(String type, World world) {
         return switch (type) {
-            case "chest" -> new ChestTileEntity(0, 0, 0, world); // posición temporal, load() la sobreescribe
-            case "spawner" -> new SpawnerTileEntity(0, 0, 0, EntityType.ZOMBIE, world);
+            case "loot_chest" -> new LootChestTileEntity( 0, 0, 0, world, null);
+            case "chest" -> new ChestTileEntity(0, 0, 0, world); // temporal, overwrite in load()
+            case "spawner" -> new SpawnerTileEntity(0, 0, 0, EntityType.ZOMBIE, world, -1);
             default -> throw new IllegalArgumentException("Unknown TileEntity type: " + type);
         };
     }

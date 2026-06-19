@@ -3,10 +3,7 @@ package entity.player.actions;
 import HUD.InventorySlot;
 import entity.Entity;
 import entity.player.Player;
-import items.Item;
-import items.Items;
-import items.ItemTypes;
-import items.TileItem;
+import items.*;
 import main.CollisionChecker;
 import main.GamePanel;
 import main.KeyHandler;
@@ -18,13 +15,13 @@ import util.GameImages;
 import world.Chunk;
 import tiles.Tile;
 import world.World;
-import world.wldgen.StructureCreator;
+import world.wldgen.stucture.StructureCreator;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class PlayerActions {
 
@@ -133,7 +130,6 @@ public class PlayerActions {
                         }
                     }
                 }
-                chunk.dirty = true;
                 player.hotbarPanel.dirty = true;
             } else {
                 System.out.println("No chunk loaded in this position.");
@@ -146,19 +142,21 @@ public class PlayerActions {
     public void performSpecialActions() {
         if (keyH.mPressed) {
             try {
-                StructureCreator.save(StructureCreator.capture(world, selectedCorner1.x, selectedCorner1.y, selectedCorner2.x, selectedCorner2.y, 2), "test.str");
-                System.out.println("Called");
+                String fileName = JOptionPane.showInputDialog(null, "Insert the desired file name of the selected structure between " + selectedCorner1 + " and " + selectedCorner2 + ": ", "Structure File Name", JOptionPane.QUESTION_MESSAGE);
+                StructureCreator.save(StructureCreator.capture(world, selectedCorner1.x, selectedCorner1.y, selectedCorner2.x, selectedCorner2.y, 2), fileName);
             } catch (Exception e) {
                 System.err.println("Could NOT save the selected structure: " + e);
+                e.printStackTrace();
             }
             keyH.mPressed = false;
         }
         if (keyH.cPressed) {
             try {
-                StructureCreator.load("test.str").place(world, selectedCorner1.x, selectedCorner1.y);
-                System.out.println("Called");
+                String fileName = JOptionPane.showInputDialog(null, "Insert the file name of the desired structure to place: ", "Structure File Name", JOptionPane.QUESTION_MESSAGE);
+                StructureCreator.load(fileName).place(world, selectedCorner1.x, selectedCorner1.y);
             } catch (Exception e) {
-                System.err.println("Could NOT save the selected structure: " + e);
+                System.err.println("Could NOT load the selected structure: " + e);
+                e.printStackTrace();
             }
             keyH.cPressed = false;
         }
@@ -182,12 +180,18 @@ public class PlayerActions {
             return;
         }
 
-        Tile tile = lastClickTileL1.hasTag(TileTags.FLUID) ? lastClickTileL1 : lastClickTileL0 != Tiles.AIR ? lastClickTileL0 : null;
+        Tile tile;
+        if (lastClickTileL1 != Tiles.AIR && !lastClickTileL1.hasTag(TileTags.FLUID)) {
+            tile = lastClickTileL1;
+        } else if (lastClickTileL0 != Tiles.AIR) {
+            tile = lastClickTileL0;
+        } else {
+            return;
+        }
         if (tile == null) return;
         if (player.creative) {
             if (lastClickTileL1 != Tiles.AIR) player.breakTile(lastClickTileX, lastClickTileY, 1);
             else if (!lastClickTileL0.hasTag(TileTags.FLUID)) player.breakTile(lastClickTileX, lastClickTileY, 0);
-            chunk.dirty = true;
             keyH.leftClickPressed = false;
             return;
         }
@@ -196,8 +200,12 @@ public class PlayerActions {
             breakingTicks++;
             // hardness 0 - 30 → ticksPerStep between 1 - 6
             float breakingTime = tile.getBreakingTime();
-            int ticksPerStep = Math.max(1, Math.round(breakingTime / stepsToBreak));
-            breakingProgress = Math.min(breakingTicks / ticksPerStep, stepsToBreak);
+            if (player.hotbarPanel.getSelectedSlotInv().stack.item.type.isTool()) {
+                Tool tool = (Tool) player.hotbarPanel.getSelectedSlotInv().stack.item;
+                if (tool.type == tile.correctTool) breakingTime /= tool.getBreakingBoost();
+            }
+            float ticksPerStep = Math.max(1, breakingTime / stepsToBreak);
+            breakingProgress = Math.min((int)(breakingTicks / ticksPerStep), stepsToBreak);
             breakingTileCoordinate.x = lastClickTileX;
             breakingTileCoordinate.y = lastClickTileY;
 
@@ -207,7 +215,6 @@ public class PlayerActions {
                 } else if (!lastClickTileL0.hasTag(TileTags.FLUID)) {
                     player.breakDropTile(lastClickTileX, lastClickTileY, 0);
                 }
-                chunk.dirty = true;
                 breakingTicks = 0;
                 breakingProgress = 0;
                 player.keyH.leftClickPressed = false;
@@ -296,7 +303,16 @@ public class PlayerActions {
         }
     }
 
-    public double getReachAngle() {
-        return Math.toRadians(Items.getItem(player.hotbarPanel.getSelectedSlot().itemName).reachAngle);
+    public <I extends Item> double getReachAngle() {
+        I item = Items.getItem(player.hotbarPanel.getSelectedSlot().itemName);
+        if (item.type == null) {
+            System.out.println(item.name);
+            return 0;
+        }
+        if (item.type.isWeapon()) {
+            Weapon weapon = (Weapon) item;
+            return Math.toRadians(weapon.reachAngle);
+        }
+        return 0;
     }
 }

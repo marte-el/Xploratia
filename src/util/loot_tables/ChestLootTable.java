@@ -24,7 +24,7 @@ public class ChestLootTable {
     public void readJson(String fileName) {
         InputStream is = getClass()
                 .getClassLoader()
-                .getResourceAsStream("loot_tables/" + fileName + ".json");
+                .getResourceAsStream("loot_tables/chests/" + fileName + ".json");
 
         if (is == null) throw new IllegalStateException("File not found");
 

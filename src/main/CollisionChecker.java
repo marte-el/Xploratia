@@ -7,9 +7,13 @@ import tiles.*;
 import tiles.states.TileStateContext;
 import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
+import tiles.tile_entities.TileEntity;
+import util.Hitbox;
 import world.Chunk;
 import world.World;
 
+import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CollisionChecker {
@@ -35,6 +39,48 @@ public class CollisionChecker {
                 entityUpAbsY < tileBottom;
     }
 
+    public static boolean boundingBoxesIntersecting(Hitbox h1, Hitbox h2) {
+        int h1Left = h1.x;
+        int h1Right = h1Left + h1.width;
+        int h1Top = h1.y;
+        int h1Bottom = h1Top + h1.height;
+
+        int h2Left = h2.x;
+        int h2Right = h2Left + h2.width;
+        int h2Top = h2.y;
+        int h2Bottom = h2Top + h2.height;
+
+        return h1Right > h2Left &&
+                h1Left < h2Right &&
+                h1Bottom > h2Top &&
+                h1Top < h2Bottom;
+    }
+
+    public static List<Point> getChunksIntersectingWithBoundingBox(Hitbox boundingBox) {
+        int cSize = Chunk.defaultSize;
+
+        Point p1 = new Point(boundingBox.x, boundingBox.y);
+        Point p2 = new Point(boundingBox.x + boundingBox.width, boundingBox.y + boundingBox.height);
+
+        int leftBorder = Math.min(p1.x, p2.x);
+        int rightBorder = Math.max(p1.x, p2.x);
+        int topBorder = Math.min(p1.y, p2.y);
+        int bottomBorder = Math.max(p1.y, p2.y);
+
+        int startChunkX = Math.floorDiv(leftBorder, cSize);
+        int endChunkX   = Math.floorDiv(rightBorder, cSize);
+        int startChunkY = Math.floorDiv(topBorder, cSize);
+        int endChunkY   = Math.floorDiv(bottomBorder, cSize);
+
+        List<Point> result = new ArrayList<>();
+        for (int cy = startChunkY; cy <= endChunkY; cy++) {
+            for (int cx = startChunkX; cx <= endChunkX; cx++) {
+                result.add(new Point(cx, cy));
+            }
+        }
+        return result;
+    }
+
     public static boolean intersects(Entity entity, Entity entity2) {
         int entityLeftAbsX = entity.worldX + entity.colHitbox.x;
         int entityRightAbsX = entityLeftAbsX + entity.colHitbox.width;
@@ -50,23 +96,6 @@ public class CollisionChecker {
                 entityLeftAbsX < entity2RightAbsX &&
                 entityDownAbsY > entity2UpAbsY &&
                 entityUpAbsY < entity2DownAbsY;
-    }
-
-    public boolean entitiesIntersecting(Entity entity1, Entity entity2) {
-        int entity1LeftAbsX = entity1.worldX + entity1.colHitbox.x;
-        int entity1RightAbsX = entity1LeftAbsX + entity1.colHitbox.width;
-        int entity1UpAbsY = entity1.worldY + entity1.colHitbox.y;
-        int entity1DownAbsY = entity1UpAbsY + entity1.colHitbox.height;
-
-        int entity2LeftAbsX = entity2.worldX + entity2.colHitbox.x;
-        int entity2RightAbsX = entity2LeftAbsX + entity2.colHitbox.width;
-        int entity2UpAbsY = entity2.worldY + entity2.colHitbox.y;
-        int entity2DownAbsY = entity2UpAbsY + entity2.colHitbox.height;
-
-        return entity1RightAbsX > entity2LeftAbsX &&
-                entity1LeftAbsX < entity2RightAbsX &&
-                entity1DownAbsY > entity2UpAbsY &&
-                entity1UpAbsY < entity2DownAbsY;
     }
 
     private <T extends Tile> boolean checkCollision(Entity entity) {

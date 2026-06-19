@@ -3,8 +3,8 @@ package util;
 import java.util.*;
 
 public class BiMap<K, V> {
-    private final Map<K, V> forward = new HashMap<>();
-    private final Map<V, K> inverse = new HashMap<>();
+    private final Map<K, V> forward = new LinkedHashMap<>();
+    private final Map<V, K> inverse = new LinkedHashMap<>();
 
     public void put(K key, V value) {
         forward.put(key, value);

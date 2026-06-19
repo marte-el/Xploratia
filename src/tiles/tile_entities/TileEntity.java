@@ -27,6 +27,7 @@ public abstract class TileEntity implements Serializable {
     public abstract void save(DataOutputStream dos) throws IOException;
     public abstract void load(DataInputStream dis) throws IOException;
     public abstract String getType();
+    public abstract TileEntity copy();
 
     public abstract void update();
 

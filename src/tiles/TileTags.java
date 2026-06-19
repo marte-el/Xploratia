@@ -13,8 +13,7 @@ public class TileTags {
     public static TileTag FLUID = registerTag(new TileTag());
     public static TileTag NEEDS_STONE_TOOL = registerTag(new TileTag());
     public static TileTag NEEDS_IRON_TOOL = registerTag(new TileTag());
-
-
+    public static TileTag NEEDS_UPDATE_ON_GENERATE = registerTag(new TileTag());
 
 
     private static TileTag registerTag(TileTag newTag) {

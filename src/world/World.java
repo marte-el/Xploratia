@@ -8,30 +8,52 @@ import tiles.Tile;
 import tiles.tile_entities.TileEntity;
 import world.wldgen.PerlinNoise;
 import world.wldgen.TreeGeneration;
+import world.wldgen.stucture.StructureGeneration;
+import world.wldgen.stucture.StructurePlacement;
+import world.wldgen.stucture.StructuresGenerationManager;
 
 import java.awt.*;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class World {
     GamePanel gp;
     public int version;
-    public List<Chunk> chunks = new ArrayList<>();
+    public List<Chunk> chunks = new CopyOnWriteArrayList<>();
     public List<Chunk> loadedChunks = new CopyOnWriteArrayList<>();
     public long seed = 97348721265474555L;
-    public Random chestLootTablesRandom = new Random(seed * (43939164263L ^ seed));
+    public long chestLootTablesSeed = seed * (43939164263L ^ seed);
     int[] defaultPalette = {0, 1, 2, 3, 4};
     public EntitySpawner eSpawner;
     public Thread drawChunksThread;
     public PerlinNoise tileGen = new PerlinNoise(24, seed ^ 85321104679L);
     public PerlinNoise stoneGen = new PerlinNoise(12, seed ^ 10715008859L);
     ChunkStorage chunkStorage = new ChunkStorage("1.0.3.db");
+    BlockingQueue<Runnable> chunksQueue = new LinkedBlockingQueue<>();
+    public Map<Point, List<StructurePlacement>> structuresToGenerate = new HashMap<>();
 
+    public StructurePlacement getPlacementOfGeneratorInChunk(StructureGeneration generator, Chunk chunk) {
+        List<StructurePlacement> list = structuresToGenerate.get(new Point(chunk.chunkX, chunk.chunkY));
+        if (list == null) return null;
+        for (StructurePlacement placement : list) {
+            if (placement.getGenerator() == generator) return placement;
+        }
+        return null;
+    }
+    public StructurePlacement getPlacementOfGeneratorInChunk(StructureGeneration generator, Point chunkPos) {
+        List<StructurePlacement> list = structuresToGenerate.get(chunkPos);
+        if (list == null) return null;
+        for (StructurePlacement placement : list) {
+            if (placement.getGenerator() == generator) return placement;
+        }
+        return null;
+    }
 
     public World(GamePanel gp) {
         this.gp = gp;
@@ -54,51 +76,105 @@ public class World {
                 double t = stoneGen.noise(tileX, tileY);
 
                 if (n >= -0.2)
-                    chunk.setBlock(x, y, 0, "grass");
+                    chunk.setTile(x, y, 0, "grass");
                 else
-                    chunk.setBlock(x, y, 0, "water");
+                    chunk.setTile(x, y, 0, "water");
 
                 if (n >= -0.2 && t > 0.3)
-                    chunk.setBlock(x, y, 1, "stone");
+                    chunk.setTile(x, y, 1, "stone");
             }
         }
         TreeGeneration.generateTrees(chunk, this);
+        StructuresGenerationManager.generateStructuresInChunk(chunk);
 
         return chunk;
     }
 
     public void setChunksThread() {
         drawChunksThread = new Thread(() -> {
-            while (true) {
-                long start = System.currentTimeMillis();
+            generateOrLoadChunkNearby();
+            try {
+                while (true) {
 
-                ensureLoadedChunksNearby();
-                for (Chunk c : getVisibleChunks()) {
-                    if (c.dirty) c.rebuild();
-                }
-                List<Chunk> toRemove = new ArrayList<>();
-                for (Chunk c : chunks) {
-                    if (!c.isVisible() && c.dirtySave) {
-                        chunkStorage.saveChunk(c);
-                        toRemove.add(c);
+                    Runnable action = chunksQueue.take();
+
+                    action.run();
+                    /*long start = System.currentTimeMillis();
+
+                    ensureLoadedChunksNearby();
+                    for (Chunk c : getVisibleChunks()) {
+                        if (c.dirty) c.rebuild();
                     }
-                }
-                chunks.removeAll(toRemove);
-
-                long elapsed = System.currentTimeMillis() - start;
-                long remaining = 30 - elapsed;
-
-                if (remaining > 0) {
-                    try {
-                        Thread.sleep(remaining);
-                    } catch (InterruptedException e) {
-                        break;
+                    List<Chunk> toRemove = new ArrayList<>();
+                    for (Chunk c : chunks) {
+                        if (!c.isVisible() && c.dirtySave) {
+                            chunkStorage.saveChunk(c);
+                            toRemove.add(c);
+                        }
                     }
+                    chunks.removeAll(toRemove);
+
+                    long elapsed = System.currentTimeMillis() - start;
+                    long remaining = 30 - elapsed;
+
+                    if (remaining > 0) {
+                        try {
+                            Thread.sleep(remaining);
+                        } catch (InterruptedException e) {
+                            break;
+                        }
+                    }*/
                 }
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         }
         );
         drawChunksThread.setDaemon(true);
+    }
+
+    public <T extends TileEntity> void addTileEntity(T te) {
+        Chunk chunk = getChunkIn(te.posX, te.posY);
+
+        if (chunk != null) chunk.tileEntityManager.addTileEntity(te);
+    }
+
+    public List<TileEntity> getTileEntitiesIn(Point p1, Point p2) {
+        int cSize = Chunk.defaultSize;
+
+        int leftBorder = Math.min(p1.x, p2.x);
+        int rightBorder = Math.max(p1.x, p2.x);
+        int topBorder = Math.min(p1.y, p2.y);
+        int bottomBorder = Math.max(p1.y, p2.y);
+
+        int startChunkX = Math.floorDiv(leftBorder, cSize);
+        int endChunkX   = Math.floorDiv(rightBorder, cSize);
+        int startChunkY = Math.floorDiv(topBorder, cSize);
+        int endChunkY   = Math.floorDiv(bottomBorder, cSize);
+
+        List<TileEntity> result = new ArrayList<>();
+        for (int cy = startChunkY; cy <= endChunkY; cy++) {
+            for (int cx = startChunkX; cx <= endChunkX; cx++) {
+                Chunk chunk = getChunkAt(cx, cy);
+                if (chunk != null) {
+                    result.addAll(chunk.tileEntityManager.getTileEntities());
+                }
+            }
+        }
+
+        return result.stream()
+                .filter(te -> te.posX >= leftBorder && te.posX <= rightBorder
+                        && te.posY >= topBorder  && te.posY <= bottomBorder)
+                .toList();
+    }
+
+    public void addTileEntities(List<TileEntity> root) {
+        for (TileEntity te : root) {
+            Chunk chunk = getChunkIn(te.posX, te.posY);
+            if (chunk != null) {
+                chunk.tileEntityManager.addTileEntity(te);
+            }
+        }
     }
 
     public Player getPlayer() {
@@ -122,14 +198,14 @@ public class World {
         int localX = getLocalCoordinate(tileX);
         int localY = getLocalCoordinate(tileY);
 
-        getChunkIn(tileX, tileY).setBlock(localX, localY, layer, name);
+        getChunkIn(tileX, tileY).setTile(localX, localY, layer, name);
     }
 
     public void setTile(int tileX, int tileY, int layer, Tile tile) {
         int localX = getLocalCoordinate(tileX);
         int localY = getLocalCoordinate(tileY);
 
-        getChunkIn(tileX, tileY).setBlock(localX, localY, layer, Registry.getTileName(tile));
+        getChunkIn(tileX, tileY).setTile(localX, localY, layer, Registry.getTileName(tile));
     }
 
     public void removeTile(int tileX, int tileY, int layer) {
@@ -147,8 +223,9 @@ public class World {
     public int getTileId(int tileX, int tileY, int layer) {
         int localX = getLocalCoordinate(tileX);
         int localY = getLocalCoordinate(tileY);
-
-        return getChunkIn(tileX, tileY).getTileId(localX, localY, layer);
+        Chunk ch = getChunkIn(tileX, tileY);
+        if (ch == null) return -1;
+        return ch.getTileId(localX, localY, layer);
     }
 
     public String getTileName(int tileX, int tileY, int layer) {
@@ -192,26 +269,9 @@ public class World {
         return ((coordinate % 32) + 32) % 32;
     }
 
-    public void loadChunks() {
-        int chunkPixelSize = Chunk.defaultSize * GamePanel.tileSize;
-
-        int startChunkX = (int)Math.floor((double)gp.camX / chunkPixelSize) - 1;
-        int endChunkX   = (int)Math.floor((double)(gp.camX + GamePanel.screenWidth) / chunkPixelSize) + 1;
-        int startChunkY = (int)Math.floor((double)gp.camY / chunkPixelSize) - 1;
-        int endChunkY   = (int)Math.floor((double)(gp.camY + GamePanel.screenHeight) / chunkPixelSize) + 1;
-
-        for (int x = startChunkX; x <= endChunkX; x++) {
-            for (int y = startChunkY; y <= endChunkY; y++) {
-                Chunk c = chunkStorage.loadChunk(x, y, gp);
-                chunks.add(c);
-                loadedChunks.add(c);
-
-            }
-        }
-    }
-
     public void saveWorld() {
         chunkStorage.saveChunks(chunks);
+        chunks.forEach(c -> c.dirtySave = false);
     }
 
 
@@ -284,7 +344,9 @@ public class World {
         }
     }*/
 
-
+    protected void addChunkTask(Runnable action) {
+        chunksQueue.add(action);
+    }
 
     public List<Chunk> getVisibleChunks() {
         List<Chunk> visible = new ArrayList<>();
@@ -308,7 +370,8 @@ public class World {
             if (outOfRange) {
                 c.buffer = null;
                 c.backBuffer = null;
-                c.dirty = true;
+                if (c.dirtySave) addChunkTask(() -> chunkStorage.saveChunk(c));
+                c.dirtySave = false;
             }
             return outOfRange;
         });
@@ -327,6 +390,13 @@ public class World {
 
         // Only executed if changed chunk position
         if (playerChunkX == lastEnsureChunkX && playerChunkY == lastEnsureChunkY) return;
+
+        addChunkTask(this::generateOrLoadChunkNearby);
+    }
+
+    public void generateOrLoadChunkNearby() {
+        int playerChunkX = Math.floorDiv(Math.floorDiv(gp.player.worldX, GamePanel.tileSize), 32);
+        int playerChunkY = Math.floorDiv(Math.floorDiv(gp.player.worldY, GamePanel.tileSize), 32);
         lastEnsureChunkX = playerChunkX;
         lastEnsureChunkY = playerChunkY;
 
@@ -362,7 +432,7 @@ public class World {
                     c = generateChunk(x, y);
                     chunks.add(c);
                     addChunk(c);
-                    c.updateGenerated();
+                    gp.pendingChunkUpdates.add(c);
                 }
             }
         }

@@ -3,7 +3,6 @@ package tiles.tile_entities;
 import HUD.ContainerInventory;
 import HUD.ItemStack;
 import main.Registry;
-import org.jetbrains.annotations.Nullable;
 import tiles.Tiles;
 import world.World;
 
@@ -43,11 +42,18 @@ public class ChestTileEntity extends TileEntity {
         posY = dis.readInt();
         layer = dis.readInt();
         int size = dis.readInt();
-        inventory = new ContainerInventory(size); // asegura que el inventario existe
+        inventory = new ContainerInventory(size);
         for (int i = 0; i < size; i++) {
             inventory.stacks[i].itemName = Registry.getItemName(dis.readInt());
             inventory.stacks[i].amount = dis.readInt();
         }
+    }
+
+    @Override
+    public TileEntity copy() {
+        ChestTileEntity copy = new ChestTileEntity(posX, posY, layer, world);
+        copy.getInventory().copyOf(this.getInventory());
+        return copy;
     }
 
     @Override

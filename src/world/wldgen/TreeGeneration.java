@@ -18,7 +18,6 @@ public class TreeGeneration {
     private static final double SIZE_JUMP_PROBABILITY = 0.7;
     private static final double MIN_JUMP_PROBABILITY = 0.5;
 
-
     public static void generateTrees(Chunk chunk, World world) {
         int regionX = Math.floorDiv(chunk.chunkX, REGION_CHUNK_SIZE);
         int regionY = Math.floorDiv(chunk.chunkY, REGION_CHUNK_SIZE);
@@ -39,7 +38,6 @@ public class TreeGeneration {
 
         if (groupCenter.x - radius > chunkEndX || groupCenter.y - radius > chunkEndY || groupCenter.x + radius < chunkStartX || groupCenter.y + radius < chunkStartY) return;
         TreeTypes treeType = TreeTypes.values()[random.nextInt(TreeTypes.values().length)];
-        System.out.println(treeType);
 
         for (int y = 0; y < radius*2; y++) {
             for (int x = 0; x < radius * 2; x++) {

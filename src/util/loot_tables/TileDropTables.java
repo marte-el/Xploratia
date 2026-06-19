@@ -14,6 +14,9 @@ public class TileDropTables {
     public static final TileDropTable<Tree> OAK_TREE = register(Tiles.OAK_TREE);
     public static final TileDropTable<Tree> SPRUCE_TREE = register(Tiles.SPRUCE_TREE);
     public static final TileDropTable<Tree> BIRCH_TREE = register(Tiles.BIRCH_TREE);
+    public static final TileDropTable<Tile> OAK_PLANKS = registerItSelf(Tiles.OAK_PLANKS);
+    public static final TileDropTable<Tile> SPRUCE_PLANKS = registerItSelf(Tiles.SPRUCE_PLANKS);
+    public static final TileDropTable<Tile> BIRCH_PLANKS = registerItSelf(Tiles.BIRCH_PLANKS);
 
     private static <T extends Tile> TileDropTable<T> register(T tile) {
         TileDropTable<T> dropTable = new TileDropTable<>(tile, Registry.getTileName(tile));

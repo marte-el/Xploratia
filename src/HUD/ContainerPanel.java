@@ -261,14 +261,16 @@ public class ContainerPanel extends JPanel {
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
-
+        InventorySlot slotOn = null;
         for (int i = 0; i < slots.length; i++) {
             drawContainerSlot(g2, i);
             slots[i].update();
+            if (slots[i].mouseOn) slotOn = slots[i];
         }
         for (int i = 0; i < 18; i++) {
             drawPlayerSlot(g2, i);
             playerSlots[i].update();
+            if (playerSlots[i].mouseOn) slotOn = playerSlots[i];
         }
         if (keyH.leftClickPressed && keyH.shiftPressed) {
             addAllStack();
@@ -288,8 +290,38 @@ public class ContainerPanel extends JPanel {
         if (!Objects.equals(pickedName, nullIt)) {
             g2.drawImage(pickedImage, MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x - pickedImage.getWidth()/2, MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y - pickedImage.getHeight()/2, null);
         }
+        if (slotOn != null) {
+            BufferedImage descriptionImage = getSlotInfoImage(slotOn);
+            if (descriptionImage != null) {
+                int x = MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x;
+                int y = MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y;
+                if (x + descriptionImage.getWidth() >= this.getWidth()) x -= descriptionImage.getWidth();
+                if (y + descriptionImage.getHeight() >= this.getHeight()) y -= descriptionImage.getHeight();
+                g2.drawImage(descriptionImage, x, y, descriptionImage.getWidth(), descriptionImage.getHeight(), null);
+            }
+        }
 
         g2.dispose();
+    }
+
+    protected BufferedImage getSlotInfoImage(InventorySlot slot) {
+        ItemStack stack = slot.stack;
+        if (stack.item == Items.NULL || stack.amount <= 0) return null;
+        Font font = new Font("Arial", Font.BOLD, 20);
+        FontMetrics fm = getFontMetrics(font);
+        int width = fm.stringWidth(stack.itemName) + 25;
+        int height = fm.getHeight() + 10;
+        BufferedImage image = new BufferedImage(width, height, Transparency.TRANSLUCENT);
+        Graphics2D g2 = image.createGraphics();
+        g2.setColor(new Color(0, 0, 30));
+        g2.fillRoundRect(0, 0, width, height, 10, 10);
+        g2.setColor(new Color(170, 180, 255));
+        g2.drawRoundRect(0, 0, width, height, 10, 10);
+        g2.setFont(font);
+        g2.setColor(Color.WHITE);
+        g2.drawString(stack.itemName, 15, height - 10);
+
+        return image;
     }
 
     public InventorySlot getSlotOn() {

@@ -20,7 +20,7 @@ import java.util.Random;
 
 public class TileDropTable <T extends Tile> {
 
-    List<Drop> drops = new ArrayList<>();
+    List<DropEntry> drops = new ArrayList<>();
     T tile;
 
     public TileDropTable(T tile, String fileName) {
@@ -30,7 +30,10 @@ public class TileDropTable <T extends Tile> {
 
     public TileDropTable(T tile) {
         this.tile = tile;
-        Drop defaultD = new Drop(Registry.getItem(Registry.getTileName(tile)), 1, 1, 1, ItemTypes.NO_CORRECT_TOOL, ToolAndWeaponsLevels.NAT);
+        Drop dropDef = new Drop(Registry.getItem(Registry.getTileName(tile)), 1, 1);
+        List<Drop> dropDefList = new ArrayList<>();
+        dropDefList.add(dropDef);
+        DropEntry defaultD = new DropEntry(dropDefList, ItemTypes.NO_CORRECT_TOOL, ToolAndWeaponsLevels.NAT);
         this.drops.add(defaultD);
     }
 
@@ -58,12 +61,18 @@ public class TileDropTable <T extends Tile> {
                 };
                 int levelInt = entryObj.get("level").getAsInt();
                 ToolAndWeaponsLevels level = ToolAndWeaponsLevels.values()[levelInt];
-                String itemName = entryObj.get("item").getAsString();
-                int weight = entryObj.get("weight").getAsInt();
-                JsonObject count = entryObj.getAsJsonObject("count");
-                int min = count.get("min").getAsInt();
-                int max = count.get("max").getAsInt();
-                drops.add(new Drop(Registry.getItem(itemName), min, max, weight, tool, level));
+                List<Drop> dropsList = new ArrayList<>();
+                for (JsonElement dropEl : entryObj.getAsJsonArray("drops")) {
+                    JsonObject dropObj = dropEl.getAsJsonObject();
+                    String itemName = dropObj.get("item").getAsString();
+                    JsonObject count = dropObj.getAsJsonObject("count");
+                    int min = count.get("min").getAsInt();
+                    int max = count.get("max").getAsInt();
+
+                    dropsList.add(new Drop(Registry.getItem(itemName), min, max));
+
+                }
+                drops.add(new DropEntry(dropsList, tool, level));
 
             }
         } catch (IOException e) {
@@ -71,23 +80,24 @@ public class TileDropTable <T extends Tile> {
         }
     }
 
-    public ItemStack getRandomDrop(TileBreakOnContext ctx) {
-        if (this.drops.isEmpty()) return new ItemStack();
+    public List<ItemStack> getDrop(TileBreakOnContext ctx) {
+        List<ItemStack> result = new ArrayList<>();
+        if (this.drops.isEmpty()) {
+            result.add(new ItemStack());
+            return result;
+        }
         ItemTypes tool = ctx.hasTool() ? ctx.getItemType() : ItemTypes.NO_CORRECT_TOOL;
         ToolAndWeaponsLevels level = ctx.hasTool() ? ctx.getToolOrWeaponLevel() : ToolAndWeaponsLevels.NAT;
-        List<Drop> drops = this.drops.stream().filter(drop1 -> drop1.tool == tool && level.isGreaterOrEqualThan(drop1.level)).toList();
-        if (drops.isEmpty()) {
-            drops = this.drops.stream().filter(drop -> drop.tool == ItemTypes.NO_CORRECT_TOOL).toList();
+        List<DropEntry> entryList = this.drops.stream().filter(drop1 -> drop1.tool == tool && level.isGreaterOrEqualThan(drop1.level)).toList();
+        DropEntry entry = null;
+        if (!entryList.isEmpty()) entry = entryList.getFirst();
+        if (entry == null) {
+            entry = this.drops.stream().filter(drop -> drop.tool != tool).toList().getFirst();
         }
-        int totalWeight = drops.stream().mapToInt(d -> d.weight).sum();
-        int roll = new Random().nextInt(totalWeight);
-        int accumulated = 0;
-        Drop chosen = null;
-        for (Drop d : drops) {
-            accumulated += d.weight;
-            if (roll < accumulated) { chosen = d; break; }
+        for (Drop d : entry.drops) {
+            result.add(new ItemStack(d.item, d.getRandomAmount(new Random())));
         }
 
-        return new ItemStack(chosen.item, chosen.getRandomAmount(new Random()));
+        return result;
     }
 }

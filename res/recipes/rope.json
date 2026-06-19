@@ -1,0 +1,13 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "plant_fiber",
+          "amount": 4
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

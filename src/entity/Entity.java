@@ -1,5 +1,6 @@
 package entity;
 
+import entity.player.Player;
 import main.GamePanel;
 import tiles.states.models.TileModel;
 import util.Hitbox;
@@ -12,6 +13,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.management.PlatformLoggingMXBean;
 
 public abstract class Entity implements Recolorable {
     public int worldX, worldY;
@@ -50,6 +52,9 @@ public abstract class Entity implements Recolorable {
     }
 
     public void damageEntity(Entity origin, int amount) {
+        if (this instanceof Player pl) {
+            if (pl.creative) return;
+        }
         if (this.hitCounter >= maxHit && origin.attackCounter >= origin.maxAttack) {
             this.health -= amount;
 

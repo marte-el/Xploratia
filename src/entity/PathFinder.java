@@ -1,7 +1,6 @@
 package entity;
 
 import world.Chunk;
-import world.Node;
 import world.World;
 
 import java.util.ArrayList;
@@ -56,22 +55,20 @@ public class PathFinder {
 
 
     public void setGoalNode(int tileX, int tileY) {
-        if (goalNode != null) goalNode.goal = false;
-        loadedNodes[tileX - fchunk.chunkX * fchunk.width][tileY - fchunk.chunkY * fchunk.height].goal = true;
-        goalNode = loadedNodes[tileX - fchunk.chunkX * fchunk.width][tileY - fchunk.chunkY * fchunk.height];
+        loadedNodes[tileX - dx][tileY - dy].goal = true;
+        goalNode = loadedNodes[tileX - dx][tileY - dy];
     }
 
     public void setStartNode(int tileX, int tileY) {
-        if (startNode != null) startNode.start = false;
-        loadedNodes[tileX - fchunk.chunkX * fchunk.width][tileY - fchunk.chunkY * fchunk.height].start = true;
-        startNode = loadedNodes[tileX - fchunk.chunkX * fchunk.width][tileY - fchunk.chunkY * fchunk.height];
+        loadedNodes[tileX - dx][tileY - dy].start = true;
+        startNode = loadedNodes[tileX - dx][tileY - dy];
         currentNode = startNode;
     }
 
     public void search() {
         while (!goalReached && step < 500) {
-            int x = currentNode.worldX - fchunk.chunkX * fchunk.width;
-            int y = currentNode.worldY - fchunk.chunkY * fchunk.height;
+            int x = currentNode.worldX - dx;
+            int y = currentNode.worldY - dy;
             currentNode.checked = true;
             checkedNodes.add(currentNode);
             openedNodes.remove(currentNode);
@@ -90,6 +87,10 @@ public class PathFinder {
             if (x < loadedNodes.length - 1 && y < loadedNodes[0].length - 1)
                 openNode(loadedNodes[x + 1][y + 1]);
 
+            if (openedNodes.isEmpty()) {
+                path.clear();
+                break;
+            }
 
             int bestNodeIndex = 0;
             int bestNodeFCost = 999;
@@ -155,7 +156,7 @@ public class PathFinder {
 
 
     public Node getNodeAt(int tileX, int tileY) {
-        return loadedNodes[tileX - fchunk.chunkX * fchunk.width][tileY - fchunk.chunkY * fchunk.height];
+        return loadedNodes[tileX - dx][tileY - dy];
     }
 
     private void trackThePath() {

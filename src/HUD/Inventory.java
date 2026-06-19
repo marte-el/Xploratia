@@ -1,19 +1,21 @@
 package HUD;
 
+import HUD.crafting.CraftingResource;
 import entity.player.Player;
+import items.ItemTag;
+import items.ItemTags;
 import items.Items;
 import main.KeyHandler;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public class Inventory {
     Player player;
     KeyHandler keyH;
-    public ItemStack[] stacks = new ItemStack[27];
+    public ItemStack[] stacks = new ItemStack[22];
     final String nullIt = Items.nullIt;
     ItemStack picked = new ItemStack();
-
-
 
     public Inventory(Player player) {
         this.player = player;
@@ -34,6 +36,7 @@ public class Inventory {
         stacks[12] = new ItemStack("chest", 1);
         stacks[13] = new ItemStack("structure_wand", 1);
         stacks[14] = new ItemStack("loot_chest", 1);
+        addItemStack(new ItemStack("structure_void", 1));
 
 
         this.keyH = player.keyH;
@@ -50,31 +53,86 @@ public class Inventory {
     }
 
     public void addItemStack(String nameId, int amount) {
-        int firstEmpty = -1;
+        ItemStack firstEmpty = null;
         int maxStack = Items.getItem(nameId).maxStack;
         if (!Objects.equals(nameId, nullIt)) {
-            for (int i = 4; i < stacks.length; i++) {
-                if (Objects.equals(stacks[i].itemName, nameId)) {
-                    if (stacks[i].amount + amount <= maxStack) {
-                        stacks[i].itemName = nameId;
-                        stacks[i].amount += amount;
+            ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+            for (ItemStack stack : copy) {
+                if (Objects.equals(stack.itemName, nameId)) {
+                    if (stack.amount + amount <= maxStack) {
+                        stack.itemName = nameId;
+                        stack.amount += amount;
                         return;
                     } else {
-                        amount -= maxStack - stacks[i].amount;
-                        stacks[i].amount = maxStack;
+                        amount -= maxStack - stack.amount;
+                        stack.amount = maxStack;
                     }
-                } else if (Objects.equals(stacks[i].itemName, nullIt) && firstEmpty == -1) {
-                    firstEmpty = i;
+                } else if (Objects.equals(stack.itemName, nullIt) && firstEmpty == null) {
+                    firstEmpty = stack;
                 }
             }
-            stacks[firstEmpty].itemName = nameId;
-            stacks[firstEmpty].amount = amount;
+            if (firstEmpty != null) {
+                firstEmpty.itemName = nameId;
+                firstEmpty.amount = amount;
+
+            }
         }
     }
     public void addItemStack(ItemStack itemStack) {
         String nameId = itemStack.itemName;
         int amount = itemStack.amount;
         addItemStack(nameId, amount);
+    }
+
+    public void removeItemStack(ItemStack itemStack) {
+        int tempAmount = itemStack.amount;
+        ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+        for (ItemStack stack : copy) {
+            if (Objects.equals(stack.itemName, itemStack.itemName)) {
+                if (tempAmount < stack.amount) {
+                    stack.amount -= tempAmount;
+                    return;
+                }
+                else {
+                    tempAmount -= stack.amount;
+                    stack.amount = 0;
+                }
+            }
+            if (tempAmount <= 0) return;
+        }
+
+    }
+
+    public void removeCraftingResource(CraftingResource resource) {
+        if (resource.isTag()) {
+            ItemTag tag = ItemTags.getByName(resource.getResourceName().substring(1));
+            if (tag == null) throw new IllegalStateException("Item tag with name id: '" + resource.getResourceName().substring(1) + "' does not exist");
+            int tempAm = resource.getAmount();
+            ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+            for (ItemStack stack : copy) {
+                if (stack.getItem().hasTag(tag)) {
+                    if (tempAm < stack.amount) {
+                        stack.amount -= tempAm;
+                        return;
+                    }
+                    else {
+                        tempAm -= stack.amount;
+                        stack.amount = 0;
+                    }
+                }
+                if (tempAm <= 0) return;
+            }
+        } else {
+            removeItemStack(new ItemStack(resource.getResourceName(), resource.getAmount()));
+        }
+    }
+
+    public boolean isFull() {
+        ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+        for (ItemStack stack : copy) {
+            if (stack.getItem() == Items.NULL || stack.amount == 0) return false;
+        }
+        return true;
     }
 
     public void rightPickItem(ItemStack stack) {
@@ -145,6 +203,36 @@ public class Inventory {
         stacks[keyH.getNumPressed()+4].amount = tempAm;
 
         player.hotbarPanel.dirty = true;
+    }
+
+    public boolean hasMinAmountOf(ItemStack stack) {
+        if (player.creative) return true;
+        int i = 0;
+        ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+        for (ItemStack st : copy) {
+            if (Objects.equals(stack.itemName, st.itemName)) i += st.amount;
+            if (i >= stack.amount) return true;
+        }
+        return false;
+    }
+
+    public boolean hasMinAmountOfTag(ItemTag tag, int amount) {
+        if (player.creative) return true;
+        int i = 0;
+        ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+        for (ItemStack st : copy) {
+            if (st.getItem().hasTag(tag)) i += st.amount;
+            if (i >= amount) return true;
+        }
+        return false;
+    }
+
+    public boolean canFitStack(ItemStack stack) {
+        ItemStack[] copy = Arrays.stream(stacks, 4, stacks.length).toArray(ItemStack[]::new);
+        for (ItemStack st : copy) {
+            if ((st.item == stack.item || st.item == Items.NULL) && st.amount + stack.amount <= stack.maxStack) return true;
+        }
+        return false;
     }
 
 

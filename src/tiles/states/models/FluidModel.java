@@ -44,6 +44,11 @@ public class FluidModel <T extends Tile> implements Model {
     }
 
     @Override
+    public boolean hasFacing() {
+        return false;
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public TileStateContext getState(int meta) {
         TileStateContext ctx = new TileStateContext(fluid);

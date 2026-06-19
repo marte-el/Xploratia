@@ -1,12 +1,17 @@
 package items;
 
-public abstract class Weapon extends Item {
+public class Weapon extends Item {
 
-    ToolAndWeaponsLevels level;
-    float damageMultiplier;
+    public ToolAndWeaponsLevels level;
+    public float damageMultiplier;
+    public float attackCooldownMultiplier;
+    public double reachAngle;
 
-    public Weapon(String name, Properties properties, ToolAndWeaponsLevels level) {
+    public Weapon(String name, Properties properties, ToolAndWeaponsLevels level, float damageMultiplier, float attackCooldownMultiplier, double reachAngle) {
         super(name, properties);
+        this.attackCooldownMultiplier = attackCooldownMultiplier;
+        this.damageMultiplier = damageMultiplier;
+        this.reachAngle = reachAngle;
         this.level = level;
     }
     public ToolAndWeaponsLevels getLevel() {

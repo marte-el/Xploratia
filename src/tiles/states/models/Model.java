@@ -8,4 +8,5 @@ public interface Model {
     BufferedImage getImage(TileStateContext ctx);
     TileStateContext getState(int meta);
     int getMeta(TileStateContext ctx);
+    boolean hasFacing();
 }

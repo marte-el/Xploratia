@@ -6,6 +6,8 @@ import world.World;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 
 public class GamePanel extends JPanel implements Runnable {
@@ -25,6 +27,7 @@ public class GamePanel extends JPanel implements Runnable {
     public Player player = new Player(world);
     public CollisionChecker colChecker = new CollisionChecker(world);
     Thread gameThread;
+    public Queue<Chunk> pendingChunkUpdates = new ConcurrentLinkedQueue<>();
 
     public GamePanel() {
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -57,6 +60,7 @@ public class GamePanel extends JPanel implements Runnable {
         while (gameThread != null) {
             currentTime = System.nanoTime();
             delta += (currentTime - lastTime) / drawInterval;
+            delta = Math.min(delta, 5);
             timer += (currentTime - lastTime);
             secTimer += (currentTime - lastTime);
             lastTime = currentTime;
@@ -69,6 +73,9 @@ public class GamePanel extends JPanel implements Runnable {
                 world.eSpawner.spawnTry();
                 player.hotbarPanel.update(player.keyH);
                 player.healthPanel.repaint();
+                Chunk chunk = pendingChunkUpdates.poll();
+                if (chunk != null) chunk.updateGenerated();
+
                 repaint();
                 delta--;
                 //drawCount++;
@@ -149,6 +156,8 @@ public class GamePanel extends JPanel implements Runnable {
         g2.drawLine(player.worldX + (tileSize/2) - camX, player.worldY + (tileSize/2) - camY, player.worldX + (tileSize/2) - camX + (int) (2*tileSize* Math.cos((player.playerAct.getAngle() + player.playerAct.getReachAngle()/2))), player.worldY + (tileSize/2) - camY - (int) (2*tileSize* Math.sin((player.playerAct.getAngle() + player.playerAct.getReachAngle()/2))));
         g2.drawLine(player.worldX + (tileSize/2) - camX, player.worldY + (tileSize/2) - camY, player.worldX + (tileSize/2) - camX + (int) (2*tileSize* Math.cos((player.playerAct.getAngle() - player.playerAct.getReachAngle()/2))), player.worldY + (tileSize/2) - camY - (int) (2*tileSize* Math.sin((player.playerAct.getAngle() - player.playerAct.getReachAngle()/2))));
 
+        g2.setFont(new Font("Arial", Font.BOLD, 20));
+        g2.drawString(Math.floorDiv(player.worldX, tileSize) + " " + Math.floorDiv(player.worldY, tileSize), 400, 50);
         //long drawEnd = System.nanoTime();
         //System.out.println(drawEnd-drawStart);
 
