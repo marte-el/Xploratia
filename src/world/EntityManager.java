@@ -1,15 +1,13 @@
 package world;
 
 import HUD.ItemStack;
-import entity.Entity;
-import entity.EntityType;
-import entity.ItemEntity;
-import entity.Zombie;
+import entity.*;
 import main.GamePanel;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class EntityManager {
     World world;
@@ -44,6 +42,12 @@ public class EntityManager {
         }
     }
 
+    public List<LivingEntity> getLivingEntities() {
+        return entities.stream()
+                .filter(e -> e instanceof LivingEntity)
+                .map(e -> (LivingEntity) e)
+                .collect(Collectors.toCollection(ArrayList::new));    }
+
     public void killEntity(Entity e) {
         entities.remove(e);
     }
@@ -64,25 +68,27 @@ public class EntityManager {
             e.update();
         }
         if (!entities.isEmpty()) {
-            Entity e1 = null;
             for (Entity e : entities) {
                 int localX = Math.floorDiv(e.worldX, GamePanel.tileSize) - chunk.chunkX * chunk.width;
                 int localY = Math.floorDiv(e.worldY, GamePanel.tileSize) - chunk.chunkY * chunk.height;
+                boolean hasToRemove = false;
                 if (localX < 0 || localX > 31 || localY < 0 || localY > 31) {
                     if (localX < 0) {
                         world.getChunkAt(chunk.chunkX - 1, chunk.chunkY).addEntity(e);
+                        hasToRemove = true;
                     } else if (localX > 31) {
                         world.getChunkAt(chunk.chunkX + 1, chunk.chunkY).addEntity(e);
-                    }
-                    if (localY < 0) {
+                        hasToRemove = true;
+                    } else if (localY < 0) {
                         world.getChunkAt(chunk.chunkX, chunk.chunkY - 1).addEntity(e);
-                    } else if (localY > 31) {
+                        hasToRemove = true;
+                    } else {
                         world.getChunkAt(chunk.chunkX, chunk.chunkY + 1).addEntity(e);
+                        hasToRemove = true;
                     }
-                    e1 = e;
                 }
+                if (hasToRemove) removeEntity(e);
             }
-            if (e1 != null) removeEntity(e1);
         }
     }
 
@@ -90,8 +96,8 @@ public class EntityManager {
         entities.add(e);
     }
 
-    public void removeEntity(Entity e) {
-        entities.remove(e);
+    public boolean removeEntity(Entity e) {
+        return entities.remove(e);
     }
 
     public void spawn(EntityType eType, int worldX, int worldY) {
@@ -114,7 +120,6 @@ public class EntityManager {
         itemEnt.hitHitbox.setDefaultHitHitbox();
 
         entities.add(itemEnt);
-        System.out.println("spawned " + stack.itemName + " " + stack.amount);
     }
 
 

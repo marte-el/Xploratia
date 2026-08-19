@@ -1,5 +1,6 @@
 package entity;
 
+import HUD.ItemStack;
 import main.GamePanel;
 import world.World;
 
@@ -7,19 +8,20 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
-public class Zombie extends Entity {
+public class Zombie extends LivingEntity {
     PathFinder pathFinder;
+    public static BufferedImage up1O, up2O, down1O, down2O, left1O, left2O, right1O, right2O;
     ArrayList<Node> path = new ArrayList<>();
     int pathIndex;
     int pathCounter = 0;
-    Entity target = null;
+    LivingEntity target = null;
     int viewRangePix;
 
     public Zombie(World world) {
         super(world, "Zombie");
 
         this.pathFinder = new PathFinder(world);
-        normalSpeed = 2;
+        defaultSpeed = 2;
         direction = Direction.DOWN;
         colHitbox.setDefaultColHitbox();
         hitHitbox.setDefaultHitHitbox();
@@ -30,7 +32,7 @@ public class Zombie extends Entity {
         maxHit = 30;
         knockbackCapacity = 6;
         loadImages();
-
+        setAngle(-Math.PI/2);
     }
 
     public void getPathTo(int goalWorldX, int goalWorldY) {
@@ -51,11 +53,12 @@ public class Zombie extends Entity {
         int dx = targetX - worldX;
         int dy = targetY - worldY;
 
-        if (Math.abs(dx) > 0 && Math.abs(dy) > 0) {
-            speed = getDiagonalSpeed();
-        } else {
-            speed = normalSpeed;
-        }
+        setAngle(Math.atan2(dy, dx));
+
+        if (isOnWater()) {
+            normalSpeed = (int) ((double) defaultSpeed * 0.5);
+        } else normalSpeed = defaultSpeed;
+
 
         if (Math.abs(dx) > 0) {
             if (Integer.signum(dx) == -1) xMove = Direction.LEFT;
@@ -67,13 +70,16 @@ public class Zombie extends Entity {
             if (Integer.signum(dy) == 1) yMove = Direction.DOWN;
         } else yMove = null;
 
+        if (Math.abs(dx) > 0 && Math.abs(dy) > 0) {
+            speed = getDiagonalSpeed();
+        } else {
+            speed = normalSpeed;
+        }
+
         world.getGp().colChecker.moveEntWithCollision(this);
         xMove = null;
         yMove = null;
     }
-
-
-
 
     @Override
     public void update() {
@@ -84,10 +90,10 @@ public class Zombie extends Entity {
         if (pathCounter > 30 && world.getGp().colChecker.hasLineOfSight(this, world.getPlayer()) && dist < viewRangePix * viewRangePix) {
             pathCounter = 0;
             target = world.getPlayer();
-            if (!world.getPlayer().creative) getPathTo(world.getPlayer().worldX+tileSize/2, world.getPlayer().worldY+tileSize/2);
-            /*for (int i = 0; i < path.size(); i++) {
-                System.out.println(i + ": " + path.get(i).worldX + ", " + path.get(i).worldY);
-            }*/
+            if (!world.getPlayer().creative && !world.getPlayer().dead) getPathTo(world.getPlayer().worldX+tileSize/2, world.getPlayer().worldY+tileSize/2);
+            for (int i = 0; i < path.size(); i++) {
+                System.out.println(i + ": " + path.get(i).worldX + ", " + path.get(i).worldY + ", " + path.get(i).solid);
+            }
         }
         if (knockbackReceived > 0) {
             world.getGp().colChecker.knockbackEntWithCol(this, dxHit, dyHit, knockbackReceived);
@@ -114,28 +120,23 @@ public class Zombie extends Entity {
         }
         //---------- Counters ----------------
         pathCounter++;
-        hitCounter++;
-        attackCounter++;
-        if (damageInd > 30) {
-            damaging = false;
-            damageInd = 0;
-        }
-        if (damaging) {
-            damageInd++;
-        }
+        super.update();
 
+    }
+
+    @Override
+    public ItemStack getItemOnHand() {
+        return null;
     }
 
     @Override
     public BufferedImage getActualImageByState() {
+        down1 = down1O;
         return down1;
     }
 
-
-
-    @Override
-    public void loadImages() {
-        down1 = setup("entities/zombie.png");
+    public static void loadImages() {
+        down1O = setup("entities/zombie.png");
     }
 
     @Override
@@ -147,5 +148,10 @@ public class Zombie extends Entity {
         }
 
         g2.drawImage(image, worldX - camX, worldY - camY, GamePanel.tileSize, GamePanel.tileSize, null);
+    }
+
+    @Override
+    public ItemStack getProjectileForBow() {
+        return new ItemStack();
     }
 }

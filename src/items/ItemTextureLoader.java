@@ -48,6 +48,22 @@ public class ItemTextureLoader {
     public static BufferedImage ROPE = load(Items.ROPE);
 
     public static BufferedImage STRUCTURE_VOID = load(Items.STRUCTURE_VOID);
+    public static BufferedImage BED = load(Items.BED);
+
+    public static BufferedImage HELMET = load(Items.HELMET);
+    public static BufferedImage CHESTPLATE = load(Items.CHESTPLATE);
+    public static BufferedImage PANTS = load(Items.PANTS);
+    public static BufferedImage BOOTS = load(Items.BOOTS);
+
+    public static BufferedImage STONE_KNIFE = load(Items.STONE_KNIFE);
+    public static BufferedImage WOODEN_KNIFE = load(Items.WOODEN_KNIFE);
+    public static BufferedImage IRON_KNIFE = load(Items.IRON_KNIFE);
+
+    public static BufferedImage BOW = load(Items.BOW);
+    public static BufferedImage ARROW = load(Items.ARROW);
+
+    public static BufferedImage COBWEB = loadTile(Items.COBWEB);
+    public static BufferedImage SCISSORS = load(Items.SCISSORS);
 
     private static <I extends Item> BufferedImage load(I item) {
         BufferedImage im = null;
@@ -61,7 +77,25 @@ public class ItemTextureLoader {
         try {
             if (is != null) im = ImageIO.read(is);
         } catch (Exception e) {
-            System.out.println("Can't load item image: " + item.name);
+            System.out.println("Can't load item image: items/" + item.name);
+        }
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadTile(I item) {
+        BufferedImage im = null;
+        if (item == Items.NULL || item.name == null) {
+            System.err.println("Item image location is null or Item is NULL");
+            return null;
+        }
+        String path = "tiles/" + item.name + ".png";
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(path);
+
+        try {
+            if (is != null) im = ImageIO.read(is);
+        } catch (Exception e) {
+            System.out.println("Can't load item image: tiles/" + item.name);
         }
         textures.put(item, im);
         return im;

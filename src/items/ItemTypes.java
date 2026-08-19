@@ -9,7 +9,12 @@ public enum ItemTypes {
     SWORD(false, true),
     PICKAXE(true, false),
     SHOVEL(true, false),
-    AXE(true, false);
+    AXE(true, false),
+    ARMOR,
+    KNIFE(false, true),
+    SCISSOR(true, false),
+    ARROW,
+    BOW;
 
     private final boolean isTool;
     private final boolean isWeapon;

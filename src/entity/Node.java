@@ -1,6 +1,7 @@
 package entity;
 
 import main.GamePanel;
+import tiles.Tiles;
 
 public class Node {
 
@@ -40,16 +41,17 @@ public class Node {
 
         int dxGoal = Math.abs(worldX - goalX);
         int dyGoal = Math.abs(worldY - goalY);
-
         // G cost (from start) → octile
         costG = 10 * (dxStart + dyStart)
                 + (14 - 2 * 10) * Math.min(dxStart, dyStart);
+        if (gp.world.getTile(worldX, worldY, 0) == Tiles.WATER) costG += 64;
 
         // H cost (from goal) → octile
         costH = 10 * (dxGoal + dyGoal)
                 + (14 - 2 * 10) * Math.min(dxGoal, dyGoal);
 
         costF = costG + costH;
+
     }
 
 }

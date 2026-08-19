@@ -23,6 +23,11 @@ public class Tiles {
     public static Tile SPRUCE_PLANKS;
     public static Tile BIRCH_PLANKS;
 
+    public static BedTile BED;
+    public static Grave GRAVE;
+
+    public static Tile COBWEB;
+
     public static void init() {
         AIR = register(0, "air", new Air(TileBehavior.Properties.of()
                 .simple()
@@ -96,7 +101,9 @@ public class Tiles {
                 .simple()
                 .L0Placeable()
                 .L1Placeable()));
-
+        BED = register(16, "bed", new BedTile());
+        GRAVE = register(17, "grave", new Grave());
+        COBWEB = register(18, "cobweb", new Tile(TileBehavior.Properties.of().L1Placeable().hardness(15).correctTool(ItemTypes.SCISSOR)));
     }
 
     public static <T extends Tile> T getTile(String id) {

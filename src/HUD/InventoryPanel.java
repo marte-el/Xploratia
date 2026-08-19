@@ -1,16 +1,20 @@
 package HUD;
 
+import Options.Settings;
 import entity.player.Player;
+import items.ArmorType;
+import items.Item;
 import items.Items;
 import items.ItemTextureLoader;
 import main.KeyHandler;
+import main.Main;
+import util.GameImages;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class InventoryPanel extends JPanel {
     Player player;
@@ -19,26 +23,51 @@ public class InventoryPanel extends JPanel {
     Inventory inv;
     public boolean open = false;
     Map<Integer, Point> coordinates = new HashMap<>();
-    final String nullIt = Items.nullIt;
-    String pickedName = nullIt;
     BufferedImage pickedImage;
-    int pickedAmount = 0;
-
-
+    ItemStack picked = new ItemStack();
+    public JPanel keyHints;
 
     public InventoryPanel(Player player) {
         this.setVisible(false);
         this.setLayout(null);
         this.setBackground(Color.WHITE);
         setOpaque(false);
-        loadCoordinates();
         this.player = player;
         this.inv = player.inventory;
+        this.keyHints = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g;
+                int w = 300;
+                int h = 150;
+                g2.setFont(new Font("Arial", Font.BOLD, 18));
+                setSize(w, h);
+                FontMetrics fm = g2.getFontMetrics();
+                g2.setColor(Color.BLACK);
+                int y1 = 50/2 + fm.getHeight()/2;
+                g2.drawImage(GameImages.left_click, w - 50, 0, 50, 50, null);
+                g2.drawString("Take Stack", w - 55 - fm.stringWidth("Take Stack"), y1);
+                int y2 = 50/2 + fm.getHeight()/2 + 55;
+                g2.drawImage(GameImages.right_click, w - 50, 55, 50, 50, null);
+                g2.drawString("Split/Leave Single", w - 55 - fm.stringWidth("Split/Leave Single"), y2);
+
+            }
+        };
+        keyHints.setVisible(false);
+        keyHints.setSize(300, 150);
+        keyHints.setOpaque(false);
+        Main.layeredPane.add(keyHints, Integer.valueOf(3));
 
         for (int i = 0; i < slots.length; i++) {
             slots[i] = new InventorySlot();
             slots[i].stack = player.inventory.stacks[i];
+            if (i <= 3) {
+                slots[i].individual = true;
+                slots[i].armorType = ArmorType.getByOrdinal(i);
+            }
         }
+        loadCoordinates();
         this.keyH = player.keyH;
         update();
     }
@@ -50,6 +79,7 @@ public class InventoryPanel extends JPanel {
 
     public void open() {
         this.setVisible(true);
+        if (Settings.tutorialEnabled.getValue()) keyHints.setVisible(true);
         player.craftingPanel.open();
         open = true;
         update();
@@ -60,7 +90,9 @@ public class InventoryPanel extends JPanel {
         pickedImage = null;
         update();
         this.setVisible(false);
+        keyHints.setVisible(false);
         player.craftingPanel.close();
+        player.createModel();
         open = false;
     }
 
@@ -71,13 +103,15 @@ public class InventoryPanel extends JPanel {
         g2.setColor(Color.WHITE);
         g2.fillRoundRect(0, 0, this.getWidth(), this.getHeight(), 25, 25);
 
-        drawIndividualSlot(g2, 0);
-        drawIndividualSlot(g2, 1);
-        drawIndividualSlot(g2, 2);
-        drawIndividualSlot(g2, 3);
+
         InventorySlot slotOn = null;
         for (int i = 4; i < 22; i++) {
             drawSlot(g2, i);
+            slots[i].update();
+            if (slots[i].mouseOn) slotOn = slots[i];
+        }
+        for (int i = 0; i < 4; i++) {
+            drawIndividualSlot(g2, i);
             slots[i].update();
             if (slots[i].mouseOn) slotOn = slots[i];
         }
@@ -90,12 +124,12 @@ public class InventoryPanel extends JPanel {
             keyH.rightClickPressed = false;
         } else if (keyH.isNumPressed()) {
             exchangeItems();
-            keyH.numbers[keyH.getNumPressed()] = false;
+            keyH.hotbarNumbers[keyH.getNumPressed()] = false;
         }
 
 
         updatePickedItemIm();
-        if (!Objects.equals(pickedName, nullIt)) {
+        if (!picked.isEmpty()) {
             g2.drawImage(pickedImage, MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x - pickedImage.getWidth()/2, MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y - pickedImage.getHeight()/2, null);
         } else {
             if (slotOn != null) {
@@ -110,7 +144,7 @@ public class InventoryPanel extends JPanel {
             }
 
         }
-        g2.dispose();
+        keyHints.repaint();
     }
 
     public void rightPickItem() {
@@ -119,18 +153,18 @@ public class InventoryPanel extends JPanel {
         if (isOnSlot()) {
             slot = slots[getIdSlotOn()];
         } else return;
-        String tempName = pickedName;
+        Item tempItem = picked.getItem();
         inv.rightPickItem(slot.getItemStack());
-        if (!Objects.equals(tempName, slot.stack.itemName)) {
-            if (!Objects.equals(tempName, nullIt) && !Objects.equals(slot.stack, ItemStack.nullStack)) {
+        if (tempItem != slot.stack.getItem()) {
+            if (tempItem != Items.NULL && !slot.stack.isEmpty()) {
                 pickedImage = slot.pickedItemIm;
-            } else if (Objects.equals(tempName, nullIt)) {
+            } else if (tempItem == Items.NULL) {
                 pickedImage = slot.pickedItemIm;
             } else {
                 slot.pickedItemIm = pickedImage;
             }
         }
-        if (pickedAmount == 0) {
+        if (picked.isEmpty()) {
             pickedImage = null;
         }
         update();
@@ -138,22 +172,21 @@ public class InventoryPanel extends JPanel {
     }
 
     public void update() {
-        pickedName = inv.picked.itemName;
-        pickedAmount = inv.picked.amount;
+        picked = inv.picked;
     }
 
     public void pickItem() {
         update();
-        String tempName = pickedName;
+        Item tempItem = picked.getItem();
         InventorySlot slot;
         if (isOnSlot()) {
             slot = slots[getIdSlotOn()];
         } else return;
-        inv.pickItem(slot.getItemStack());
-        if (!Objects.equals(tempName, slot.stack.itemName)) {
+        inv.pickItem(slot);
+        if (tempItem != slot.stack.getItem()) {
             pickedImage = slot.pickedItemIm;
         }
-        if (pickedAmount == 0) {
+        if (picked.isEmpty()) {
             pickedImage = null;
         }
         update();
@@ -166,7 +199,7 @@ public class InventoryPanel extends JPanel {
         if (isOnSlot()) {
             slot = slots[getIdSlotOn()];
         } else return;
-        inv.exchangeItems(slot.getItemStack());
+        inv.exchangeItems(slot, slots[keyH.getNumPressed() + 4]);
 
         update();
         player.hotbarPanel.dirty = true;
@@ -174,8 +207,13 @@ public class InventoryPanel extends JPanel {
 
     private void drawIndividualSlot(Graphics2D g2, int s) {
         slots[s].drawIndividualSlot();
-        g2.drawImage(slots[s].img, coordinates.get(s).x, coordinates.get(s).y, null);
-
+        if (MouseInfo.getPointerInfo().getLocation().x <= coordinates.get(s).x + slots[s].size + this.getLocationOnScreen().x && MouseInfo.getPointerInfo().getLocation().x > coordinates.get(s).x + this.getLocationOnScreen().x && MouseInfo.getPointerInfo().getLocation().y <= coordinates.get(s).y + slots[s].size + this.getLocationOnScreen().y && MouseInfo.getPointerInfo().getLocation().y > coordinates.get(s).y + this.getLocationOnScreen().y) {
+            g2.drawImage(slots[s].imgOn, coordinates.get(s).x, coordinates.get(s).y, null);
+            slots[s].mouseOn = true;
+        } else {
+            g2.drawImage(slots[s].img, coordinates.get(s).x, coordinates.get(s).y, null);
+            slots[s].mouseOn = false;
+        }
     }
 
     private void updatePickedItemIm() {
@@ -183,17 +221,17 @@ public class InventoryPanel extends JPanel {
         pickedImage = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2it = pickedImage.createGraphics();
 
-        if (!Objects.equals(pickedName, nullIt)) {
-            g2it.drawImage(ItemTextureLoader.get(pickedName), 8, 8, size - 16, size - 16, null);
-            if (pickedAmount > 1) {
+        if (!picked.isEmpty()) {
+            g2it.drawImage(ItemTextureLoader.get(picked.getItem()), 8, 8, size - 16, size - 16, null);
+            if (picked.getAmount() > 1) {
                 g2it.setColor(Color.BLACK);
                 g2it.setFont(new Font("Arial", Font.BOLD, 22));
                 FontMetrics fm = g2it.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(pickedAmount));
+                int textWidth = fm.stringWidth(Integer.toString(picked.getAmount()));
 
-                g2it.drawString(Integer.toString(pickedAmount), size - textWidth - 1, size - 4);
+                g2it.drawString(Integer.toString(picked.getAmount()), size - textWidth - 1, size - 4);
                 g2it.setColor(Color.WHITE);
-                g2it.drawString(Integer.toString(pickedAmount), size - textWidth - 3, size - 6);
+                g2it.drawString(Integer.toString(picked.getAmount()), size - textWidth - 3, size - 6);
             }
         }
     }
@@ -211,10 +249,10 @@ public class InventoryPanel extends JPanel {
 
     protected BufferedImage getSlotInfoImage(InventorySlot slot) {
         ItemStack stack = slot.stack;
-        if (stack.item == Items.NULL || stack.amount <= 0) return null;
+        if (stack.isEmpty()) return null;
         Font font = new Font("Arial", Font.BOLD, 20);
         FontMetrics fm = getFontMetrics(font);
-        int width = fm.stringWidth(stack.itemName) + 25;
+        int width = fm.stringWidth(stack.getItemName()) + 25;
         int height = fm.getHeight() + 10;
         BufferedImage image = new BufferedImage(width, height, Transparency.TRANSLUCENT);
         Graphics2D g2 = image.createGraphics();
@@ -224,7 +262,7 @@ public class InventoryPanel extends JPanel {
         g2.drawRoundRect(0, 0, width, height, 10, 10);
         g2.setFont(font);
         g2.setColor(Color.WHITE);
-        g2.drawString(stack.itemName, 15, height - 10);
+        g2.drawString(stack.getItemName(), 15, height - 10);
 
         return image;
     }

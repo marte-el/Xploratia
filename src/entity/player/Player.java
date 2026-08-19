@@ -4,10 +4,13 @@ import HUD.*;
 import HUD.crafting.CraftingPanel;
 import HUD.crafting.CraftingResource;
 import entity.Direction;
-import entity.Entity;
+import entity.LivingEntity;
 import entity.player.actions.PlayerActions;
 import entity.player.actions.TileBreakOnContext;
-import util.Hitbox;
+import items.ArmorType;
+import main.Main;
+import tiles.Tiles;
+import util.*;
 import main.GamePanel;
 import main.KeyHandler;
 import tiles.Tile;
@@ -17,19 +20,23 @@ import world.World;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
-public class Player extends Entity {
+public class Player extends LivingEntity {
     public final int useRadius;
-    public final int screenX;
-    public final int screenY;
+    public int screenX;
+    public int screenY;
     public PlayerActions playerAct;
     public boolean creative = true;
     public final int mobCap = 15;
     public int mobCount;
-    public boolean swordAttacking;
-    public int swordAttackCounting = 0;
     public boolean onChestInv = false;
     public ContainerInventory chestInv = null;
+    public static BufferedImage up1O, up2O, down1O, down2O, left1O, left2O, right1O, right2O;
     public World world;
     public KeyHandler keyH;
     public HotbarPanel hotbarPanel;
@@ -37,17 +44,24 @@ public class Player extends Entity {
     public HealthPanel healthPanel;
     public InventoryPanel inventoryPanel;
     public CraftingPanel craftingPanel;
+    public SpawnPointsPanel spawnPointsPanel;
+    public boolean dead = false;
+    public List<SpawnPoint> spawnPoints = new ArrayList<>();
+    public int healingCooldown = 420; // 7 s
+    public int timeSinceLastDamage = 100;
 
     public Player(World world) {
         super(world, "Borpanzz");
+        this.hasToSave = true;
         this.world = world;
         this.keyH = new KeyHandler();
         this.colHitbox = new Hitbox();
-        this.playerAct = new PlayerActions(world.getGp(), this);
+        this.playerAct = new PlayerActions(Main.gamePanel, this);
         this.knockbackCapacity = 8;
         this.inventory = new Inventory(this);
         this.inventoryPanel = new InventoryPanel(this);
         this.craftingPanel = new CraftingPanel(this);
+        this.spawnPointsPanel = new SpawnPointsPanel(this);
         this.hotbarPanel = new HotbarPanel(this);
         this.healthPanel = new HealthPanel(this);
         colHitbox.setDefaultColHitbox();
@@ -60,34 +74,126 @@ public class Player extends Entity {
         setDefaultValues();
         this.actualImage = getActualImageByState();
         loadImages();
-
+        createModel();
 
     }
 
-    @Override
-    public void loadImages() {
-        up1 = setup("player/rodrigo_up_1.png");
-        up2 = setup("player/rodrigo_up_2.png");
-        down1 = setup("player/rodrigo_down_1.png");
-        down2 = setup("player/rodrigo_down_2.png");
-        left1 = setup("player/rodrigo_side_1.png");
-        left2 = setup("player/rodrigo_side_2.png");
-        right1 = mirrorLRSetup("player/rodrigo_side_1.png");
-        right2 = mirrorLRSetup("player/rodrigo_side_2.png");
+    public static void loadImages() {
+        up1O = setup("player/rodrigo_up_1.png");
+        up2O = setup("player/rodrigo_up_2.png");
+        down1O = setup("player/rodrigo_down_1.png");
+        down2O = setup("player/rodrigo_down_2.png");
+        left1O = setup("player/rodrigo_side_1.png");
+        left2O = setup("player/rodrigo_side_2.png");
+        right1O = mirrorLRSetup("player/rodrigo_side_1.png");
+        right2O = mirrorLRSetup("player/rodrigo_side_2.png");
     }
 
     public void setDefaultValues() {
         worldX = GamePanel.tileSize * 2;
         worldY = GamePanel.tileSize * 2;
-        normalSpeed = 10;
-        maxHealth = 6;
-        health = 6;
+        defaultSpeed = 10;
+        maxHealth = 10;
+        health = 10;
         direction = Direction.DOWN;
+    }
+
+    public void respawn() {
+        health = maxHealth;
+        dead = false;
+    }
+
+    public void saveP(DataOutputStream dos) throws IOException {
+        dos.writeUTF(name);
+        dos.writeInt(worldX);
+        dos.writeInt(worldY);
+        dos.writeDouble(health);
+        dos.writeInt(maxHealth);
+        inventory.save(dos);
+        dos.writeInt(spawnPoints.size());
+        for (SpawnPoint sp : spawnPoints) {
+            sp.save(dos);
+        }
+
+    }
+    public void loadP(DataInputStream dis) throws IOException {
+        name = dis.readUTF();
+        worldX = dis.readInt();
+        worldY = dis.readInt();
+        health = dis.readDouble();
+        maxHealth = dis.readInt();
+        health = 10;
+        maxHealth = 10;
+        inventory.load(dis);
+        int spawnPointsSize = dis.readInt();
+        spawnPoints = new ArrayList<>();
+        for (int i = 0; i < spawnPointsSize; i++) {
+            spawnPoints.add(new SpawnPoint(0,0, this, ""));
+            spawnPoints.get(i).load(dis);
+        }
+        createModel();
+    }
+
+    @Override
+    public void kill() {
+        dead = true;
+        int tx = Math.floorDiv(worldX, GamePanel.tileSize);
+        int ty = Math.floorDiv(worldY, GamePanel.tileSize);
+        Tiles.GRAVE.place(this, tx, ty, 1, null, null, null);
+        inventory.empty();
+
+        inventory.rebindSlots();
+        spawnPointsPanel.open();
+        createModel();
+    }
+
+    public void createModel() {
+        up1 = generateModel(EntityModelType.UP_1, up1O);
+        up2 = generateModel(EntityModelType.UP_2, up2O);
+        down1 = generateModel(EntityModelType.DOWN_1, down1O);
+        down2 = generateModel(EntityModelType.DOWN_2, down2O);
+        left1 = generateModel(EntityModelType.LEFT_1, left1O);
+        left2 = generateModel(EntityModelType.LEFT_2, left2O);
+        right1 = generateModel(EntityModelType.RIGHT_1, right1O);
+        right2 = generateModel(EntityModelType.RIGHT_2, right2O);
+    }
+
+    private BufferedImage copyImage(BufferedImage src) {
+        BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = copy.createGraphics();
+        g2.drawImage(src, 0, 0, null);
+        g2.dispose();
+        return copy;
+    }
+
+    private BufferedImage generateModel(EntityModelType modelType, BufferedImage image) {
+        BufferedImage result = copyImage(image);
+        Graphics2D g2 = result.createGraphics();
+        ArmorModel helmetModel;
+        ArmorModel chestPlateModel;
+        ArmorModel legsModel;
+        ArmorCombination combination = inventory.getArmorCombination();
+        if (combination.hasHelmet()) {
+            helmetModel = ArmorModels.models.stream().filter(m -> m.modelType.isCompatibleWith(modelType) && m.armorType == ArmorType.HELMET).findFirst().orElse(null);
+            if (helmetModel != null) g2.drawImage(helmetModel.img, 0, 0, null);
+        }
+        if (combination.hasChestplate()) {
+            chestPlateModel = ArmorModels.models.stream().filter(m -> m.modelType.isCompatibleWith(modelType) && m.armorType == ArmorType.CHESTPLATE).findFirst().orElse(null);
+            if (chestPlateModel != null) g2.drawImage(chestPlateModel.img, 0, 0, null);
+        }
+        if (combination.hasLegs()) {
+            legsModel = ArmorModels.models.stream().filter(m -> m.modelType.isCompatibleWith(modelType) && m.armorType == ArmorType.LEGS).findFirst().orElse(null);
+            if (legsModel != null) g2.drawImage(legsModel.img, 0, 0, null);
+        }
+        return result;
     }
 
     @Override
     public void update() {
-        if (creative) health = 6;
+
+        super.update();
+
+        if (creative) health = maxHealth;
 
         if (knockbackReceived > 0) {
             world.getGp().colChecker.knockbackEntWithCol(this, dxHit, dyHit, knockbackReceived);
@@ -96,31 +202,34 @@ public class Player extends Entity {
 
         collisionXOn = false;
         collisionYOn = false;
-        if (keyH.upPressed) {
+        if (keyH.walkForward) {
             direction = Direction.UP;
         }
-        if (keyH.downPressed) {
+        if (keyH.walkBackward) {
             direction = Direction.DOWN;
         }
-        if (keyH.rightPressed) {
+        if (keyH.walkRight) {
             direction = Direction.RIGHT;
         }
-        if (keyH.leftPressed) {
+        if (keyH.walkLeft) {
             direction = Direction.LEFT;
         }
 
 
-        keyH.horizontalOppositePressed = keyH.leftPressed && keyH.rightPressed;
-        keyH.verticalOppositePressed = keyH.upPressed && keyH.downPressed;
+        keyH.horizontalOppositePressed = keyH.walkLeft && keyH.walkRight;
+        keyH.verticalOppositePressed = keyH.walkForward && keyH.walkBackward;
 
-        if ((keyH.leftPressed && (keyH.upPressed || keyH.downPressed)) || (keyH.rightPressed && (keyH.upPressed || keyH.downPressed))) {
+        if (isOnWater() && !creative) {
+            normalSpeed = (int) ((double) defaultSpeed * 0.4);
+        } else normalSpeed = defaultSpeed;
+        if ((keyH.walkLeft && (keyH.walkForward || keyH.walkBackward)) || (keyH.walkRight && (keyH.walkForward || keyH.walkBackward))) {
             keyH.diagonalPressed = true;
             this.speed = getDiagonalSpeed();
         } else {
             keyH.diagonalPressed = false;
             this.speed = normalSpeed;
         }
-        if ((!collisionXOn && !collisionYOn) && ((keyH.upPressed || keyH.downPressed || keyH.leftPressed || keyH.rightPressed) && (!keyH.horizontalOppositePressed && !keyH.verticalOppositePressed))) {
+        if ((!collisionXOn && !collisionYOn) && ((keyH.walkForward || keyH.walkBackward || keyH.walkLeft || keyH.walkRight) && (!keyH.horizontalOppositePressed && !keyH.verticalOppositePressed))) {
             spriteCounter++;
             if (spriteCounter >= 12) {
                 if (spriteNum == 1) {
@@ -130,9 +239,9 @@ public class Player extends Entity {
                 }
                 spriteCounter = 0;
             }
-        } else if ((!collisionXOn && !collisionYOn) && keyH.horizontalOppositePressed && (keyH.upPressed || keyH.downPressed)) {
+        } else if ((!collisionXOn && !collisionYOn) && keyH.horizontalOppositePressed && (keyH.walkForward || keyH.walkBackward)) {
             spriteCounter++;
-            if (keyH.upPressed) {
+            if (keyH.walkForward) {
                 direction = Direction.UP;
             } else {
                 direction = Direction.DOWN;
@@ -145,9 +254,9 @@ public class Player extends Entity {
                 }
                 spriteCounter = 0;
             }
-        } else if ((!collisionXOn && !collisionYOn) && keyH.verticalOppositePressed && (keyH.leftPressed || keyH.rightPressed)) {
+        } else if ((!collisionXOn && !collisionYOn) && keyH.verticalOppositePressed && (keyH.walkLeft || keyH.walkRight)) {
             spriteCounter++;
-            if (keyH.leftPressed) {
+            if (keyH.walkLeft) {
                 direction = Direction.LEFT;
             } else {
                 direction = Direction.RIGHT;
@@ -167,55 +276,36 @@ public class Player extends Entity {
 
         if (!damaging) this.actualImage = getActualImageByState();
 
-        world.getGp().colChecker.moveWithCollision(this);
-        if (health == 0) {
-            worldX = 0;
-            worldY = 0;
-            health = maxHealth;
-        }
+        if (!dead) world.getGp().colChecker.moveWithCollision(this);
         //----------Counters-------------------------
-        hitCounter++;
-        attackCounter++;
-        if (damageInd > 30) {
-            damaging = false;
-            damageInd = 0;
+
+        timeSinceLastDamage++;
+
+        if (health >= maxHealth || damageInd != 0) {
+            healingCooldown = 420;
         }
-        if (damaging) {
-            damageInd++;
+        else if (healingCooldown > 0) healingCooldown--;
+        else if (health < maxHealth) {
+            health += 0.02;
         }
-        if (swordAttacking) swordAttackCounting++;
-        if (swordAttackCounting >= 30) {
-            swordAttackCounting = 0;
-            swordAttacking = false;
-        }
+        health = Math.min(health, maxHealth);
         //-------------------------------------------
 
 
-        if (keyH.ePressed) {
+        if (keyH.inventoryToggle) {
             if (onChestInv) {
                 chestInv.close();
                 chestInv = null;
             }
             else inventoryPanel.toggleOpen();
 
-            keyH.ePressed = false;
+            keyH.inventoryToggle = false;
         }
 
         //------------Player actions-----------------
         if (inventoryPanel.open || onChestInv) return;
-        playerAct.performSpecialActions();
-        if (playerAct.isDoingAction()) {
-            playerAct.loadPositionVariables();
-            playerAct.useAction();
-            playerAct.breakAttackAct();
-        }
+        playerAct.update();
 
-    }
-
-    public int distanceToSq(int tileX, int tileY) {
-        int dx = (int) Math.abs(tileX-Math.floor((double) this.worldX /GamePanel.tileSize));
-        int dy = (int) Math.abs(tileY-Math.floor((double) this.worldY /GamePanel.tileSize));
-        return dx*dx + dy*dy;
     }
 
     public void give(ItemStack itemStack) {
@@ -238,6 +328,8 @@ public class Player extends Entity {
         if (damaging && (damageInd <= 10 || damageInd > 20)) {
             image = damageRecolor(image);
         }
+        screenX = GamePanel.screenWidth /2 - (GamePanel.tileSize / 2);
+        screenY = GamePanel.screenHeight /2 - (GamePanel.tileSize / 2);
 
         g2.drawImage(image, screenX, screenY, null);
     }
@@ -286,7 +378,23 @@ public class Player extends Entity {
         world.updateNeighbors(tileX, tileY, layer);
     }
 
+    @Override
     public World getWorld() {
         return world;
+    }
+
+    @Override
+    public ItemStack getItemOnHand() {
+        return hotbarPanel.getItemInHand();
+    }
+
+    @Override
+    public ItemStack getProjectileForBow() {
+        return inventory.getProjectileForBow();
+    }
+
+    @Override
+    public double getFacingAngle() {
+        return -playerAct.setAngle();
     }
 }

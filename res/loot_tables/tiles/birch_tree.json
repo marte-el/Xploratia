@@ -20,7 +20,7 @@
       "drops": [
         {
           "item": "birch_log",
-          "count": {"min": 2, "max": 6}
+          "count": {"min": 2, "max": 4}
         },
         {
           "item": "leaves",

@@ -41,11 +41,11 @@ public class ChestLootTable {
                 List<LootEntry> entries = new ArrayList<>();
                 for (JsonElement entryEl : poolObj.getAsJsonArray("entries")) {
                     JsonObject entryObj = entryEl.getAsJsonObject();
-                    String itemName = entryObj.get("item_name").getAsString();
+                    String itemOrTagName = entryObj.get("item_name").getAsString();
                     int weight = entryObj.get("weight").getAsInt();
                     int min = entryObj.get("min").getAsInt();
                     int max = entryObj.get("max").getAsInt();
-                    entries.add(new LootEntry(itemName, weight, min, max));
+                    entries.add(new LootEntry(itemOrTagName, weight, min, max));
                 }
 
                 pools.add(new LootPool(minRolls, maxRolls, entries));

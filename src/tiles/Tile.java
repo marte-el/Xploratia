@@ -10,6 +10,7 @@ import main.GamePanel;
 import org.jetbrains.annotations.Nullable;
 import tiles.states.Property;
 import tiles.states.TileStateContext;
+import tiles.tags.TileTag;
 import util.loot_tables.TileDropTable;
 import util.loot_tables.TileDropTables;
 import world.World;
@@ -38,7 +39,7 @@ public class Tile {
         this.correctTool = tileBehavior.correctTool;
     }
 
-    public void use(World world, int worldX, int worldY, int layer){}
+    public void use(Player player, int worldX, int worldY, int layer){}
     public final boolean hasTag(TileTag tag) {
         return tag.hasTile(this);
     }

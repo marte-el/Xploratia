@@ -23,6 +23,9 @@ public class ChestTileEntity extends TileEntity {
     public ContainerInventory getInventory() {
         return inventory;
     }
+    public void addInventoryStack(ItemStack is) {
+        inventory.addItemStack(is);
+    }
 
     @Override
     public void save(DataOutputStream dos) throws IOException {
@@ -31,8 +34,8 @@ public class ChestTileEntity extends TileEntity {
         dos.writeInt(layer);
         dos.writeInt(inventory.stacks.length);
         for (ItemStack stack : inventory.stacks) {
-            dos.writeInt(Registry.getItemId(stack.itemName));
-            dos.writeInt(stack.amount);
+            dos.writeInt(Registry.getItemId(stack.getItemName()));
+            dos.writeInt(stack.getAmount());
         }
     }
 
@@ -44,8 +47,8 @@ public class ChestTileEntity extends TileEntity {
         int size = dis.readInt();
         inventory = new ContainerInventory(size);
         for (int i = 0; i < size; i++) {
-            inventory.stacks[i].itemName = Registry.getItemName(dis.readInt());
-            inventory.stacks[i].amount = dis.readInt();
+            inventory.stacks[i].setItemName(Registry.getItemName(dis.readInt()));
+            inventory.stacks[i].setAmount(dis.readInt());
         }
     }
 
@@ -63,6 +66,7 @@ public class ChestTileEntity extends TileEntity {
 
     @Override
     public void use(World world) {
+        System.out.println("chest te used");
         inventory.open(world.getPlayer().inventory, !Tiles.CHEST.isLeft(world, posX, posY, layer), Tiles.CHEST.getSecondContainer(world, posX, posY, layer));
     }
 

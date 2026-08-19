@@ -36,6 +36,14 @@ public class TileDropTable <T extends Tile> {
         DropEntry defaultD = new DropEntry(dropDefList, ItemTypes.NO_CORRECT_TOOL, ToolAndWeaponsLevels.NAT);
         this.drops.add(defaultD);
     }
+    public TileDropTable(T tile, Tile dropTile) {
+        this.tile = tile;
+        Drop dropDef = new Drop(Registry.getItem(Registry.getTileName(dropTile)), 1, 1);
+        List<Drop> dropDefList = new ArrayList<>();
+        dropDefList.add(dropDef);
+        DropEntry defaultD = new DropEntry(dropDefList, ItemTypes.NO_CORRECT_TOOL, ToolAndWeaponsLevels.NAT);
+        this.drops.add(defaultD);
+    }
 
     public TileDropTable() {
     }

@@ -16,8 +16,8 @@ public class Slot {
     public int amount;
 
     public Slot(InventorySlot inventorySlot) {
-        this.itemName = inventorySlot.stack.itemName;
-        this.amount = inventorySlot.stack.amount;
+        this.itemName = inventorySlot.stack.getItemName();
+        this.amount = inventorySlot.stack.getAmount();
         unSelIm = setup("player/unsel_slot.png");
         selIm = setup("player/sel_slot.png");
 
@@ -56,7 +56,7 @@ public class Slot {
         try {
             this.itemIm = ItemTextureLoader.get(itemName);
         } catch (Exception e) {
-            System.err.println("No se consigue imagen de nombre: " + itemName);
+            System.err.println("Could not find image of name: " + itemName);
         }
     }
 }

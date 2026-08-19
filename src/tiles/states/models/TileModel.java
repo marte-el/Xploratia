@@ -10,6 +10,7 @@ import java.util.List;
 
 import com.google.gson.stream.JsonReader;
 import main.GamePanel;
+import main.Registry;
 import tiles.Tile;
 import tiles.states.property_enums.FacingDir;
 import tiles.states.TileStateContext;
@@ -110,7 +111,15 @@ public class TileModel <T extends Tile> implements Model {
         return false;
     }
 
+    public boolean isOnlyFacing() {
+        for (Property<?> prop : tile.possibleStates) {
+            if (prop != TileStatesProperties.FACING) return false;
+        }
+        return true;
+    }
+
     private String findImagePath(Map<String, String> jsonMap, TileStateContext ctx) {
+        if (isOnlyFacing()) return Registry.getTileName(tile);
         for (Map.Entry<String, String> entry : jsonMap.entrySet()) {
             Map<String, String> jsonState = parseStateKey(entry.getKey()); // "open=false,hinge=left" → map
 

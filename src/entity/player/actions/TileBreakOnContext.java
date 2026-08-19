@@ -20,17 +20,17 @@ public class TileBreakOnContext {
     }
 
     public ItemTypes getItemType() {
-        return hotbar.getSelectedItemStackInv().item.type;
+        return hotbar.getItemInHand().getItem().type;
     }
 
     public boolean hasTool() {
-        return hotbar.getSelectedItemStackInv().item.type.isTool();
+        return hotbar.getItemInHand().getItem().type.isTool();
     }
 
     @SuppressWarnings("unchecked")
     public <T extends Tool> ToolAndWeaponsLevels getToolOrWeaponLevel() {
         if (hasTool()) {
-            T tool = (T) hotbar.getSelectedItemStackInv().item;
+            T tool = (T) hotbar.getItemInHand().getItem();
             return tool.getLevel();
         } else return ToolAndWeaponsLevels.NAT;
     }

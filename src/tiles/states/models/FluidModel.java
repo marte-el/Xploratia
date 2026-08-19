@@ -20,7 +20,6 @@ public class FluidModel <T extends Tile> implements Model {
     public T fluid;
     public String name;
     public BufferedImage image, grass_side, grass_corner;
-    private final Map<TileStateContext, BufferedImage> imageCache = new HashMap<>();
 
 
     public FluidModel(T fluid, String name) {
@@ -70,7 +69,7 @@ public class FluidModel <T extends Tile> implements Model {
 
     @Override
     public BufferedImage getImage(TileStateContext ctx) {
-        return imageCache.computeIfAbsent(ctx, this::buildImage);
+        return buildImage(ctx);
     }
 
     @SuppressWarnings("unchecked")

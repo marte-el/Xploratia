@@ -1,6 +1,7 @@
 package HUD;
 
 import entity.player.Player;
+import items.Item;
 import items.ItemTextureLoader;
 import items.Items;
 import main.KeyHandler;
@@ -23,9 +24,8 @@ public class ContainerPanel extends JPanel {
     Map<Integer, Point> coordinates = new HashMap<>();
     Map<Integer, Point> playerCoordinates = new HashMap<>();
     final String nullIt = Items.nullIt;
-    String pickedName = nullIt;
     BufferedImage pickedImage;
-    int pickedAmount = 0;
+    ItemStack picked = new ItemStack();
     ContainerInventory containerInventory;
     static final int width = 488;
     static final int height = 450;
@@ -72,7 +72,8 @@ public class ContainerPanel extends JPanel {
         for (int i = 0; i < slots.length; i++) {
             containerInventory.stacks[i] = slots[i].stack;
         }
-        player.inventory.addItemStack(pickedName, pickedAmount);
+        player.inventory.addItemStack(picked);
+        picked = new ItemStack();
         open = false;
     }
 
@@ -85,17 +86,14 @@ public class ContainerPanel extends JPanel {
 
         ItemStack stack = slot.stack;
 
-        String tempName = stack.itemName;
-        int tempAm = stack.amount;
+        Item tempItem = stack.getItem();
+        int tempAm = stack.getAmount();
 
-        stack.itemName = playerSlots[keyH.getNumPressed()].stack.itemName;
-        stack.amount = playerSlots[keyH.getNumPressed()].stack.amount;
+        stack.setItem(playerSlots[keyH.getNumPressed()].stack.getItem());
+        stack.setAmount(playerSlots[keyH.getNumPressed()].stack.getAmount());
 
-        playerSlots[keyH.getNumPressed()].stack.itemName = tempName;
-        playerSlots[keyH.getNumPressed()].stack.amount = tempAm;
-
-        player.hotbarPanel.dirty = true;
-
+        playerSlots[keyH.getNumPressed()].stack.setItem(tempItem);
+        playerSlots[keyH.getNumPressed()].stack.setAmount(tempAm);
 
         containerInventory.updateContents(slots);
         player.hotbarPanel.dirty = true;
@@ -107,52 +105,41 @@ public class ContainerPanel extends JPanel {
         if (isOnSlot()) {
             slot = getSlotOn();
         } else return;
-        String tempName = pickedName;
 
         //------- Right Pick Item --------
         ItemStack stack = slot.stack;
-        int tempAm = pickedAmount;
-        int maxAmount = Items.getItem(stack.itemName).maxStack;
-        if (!Objects.equals(tempName, stack.itemName)) {
-            if (!Objects.equals(tempName, nullIt) && !Objects.equals(stack.itemName, nullIt)) {
-                pickedName = stack.itemName;
-                pickedAmount = stack.amount;
-                stack.itemName = tempName;
-                stack.amount = tempAm;
-            } else if (Objects.equals(tempName, nullIt)) {
-                int t = stack.amount;
-                stack.amount = (int) Math.floor((double) t / 2);
-                pickedName = stack.itemName;
-                pickedAmount = (int) Math.ceil((double) t / 2);
+        Item tempItem = picked.getItem();
+        int tempAm = picked.getAmount();
+        int maxAmount = stack.getMaxStack();
+        if (!Objects.equals(tempItem, stack.getItem())) {
+            if (!picked.isEmpty() && !stack.isEmpty()) {
+                picked.setItem(stack.getItem());
+                picked.setAmount(stack.getAmount());
+                stack.setItem(tempItem);
+                stack.setAmount(tempAm);
+            } else if (picked.isEmpty()) {
+                int t = stack.getAmount();
+                stack.setAmount((int) Math.floor((double) t / 2));
+                picked.setItem(stack.getItem());
+                picked.setAmount((int) Math.ceil((double) t / 2));
             } else {
-                stack.itemName = pickedName;
-                stack.amount = 1;
-                pickedAmount--;
-            }
-        } else if (stack.amount + 1 <= maxAmount) {
-            stack.amount++;
-            pickedAmount--;
+                stack.setItem(picked.getItem());
+                stack.setAmount(1);
+                picked.shrink(1);            }
+        } else if (stack.getAmount() + 1 <= maxAmount) {
+            stack.grow(1);
+            picked.shrink(1);
         }
-        if (pickedAmount == 0) {
-            pickedName = nullIt;
-        }
-        if (stack.amount == 0) {
-            stack.itemName = nullIt;
-        }
-        player.hotbarPanel.dirty = true;
 
         //---------------------------------
-        if (!Objects.equals(tempName, slot.stack.itemName)) {
-            if (!Objects.equals(tempName, nullIt) && !Objects.equals(slot.stack, ItemStack.nullStack)) {
-                pickedImage = slot.pickedItemIm;
-            } else if (Objects.equals(tempName, nullIt)) {
-                pickedImage = slot.pickedItemIm;
-            } else {
-                slot.pickedItemIm = pickedImage;
-            }
-        }
-        if (pickedAmount == 0) {
+        if (picked.isEmpty()) {
             pickedImage = null;
+        } else if (tempItem != stack.getItem()) {
+            if (tempItem != Items.NULL && !slot.stack.isEmpty()) {
+                pickedImage = slot.pickedItemIm;
+            } else if (tempItem == Items.NULL) {
+                pickedImage = slot.pickedItemIm;
+            }
         }
         containerInventory.updateContents(slots);
         player.hotbarPanel.dirty = true;
@@ -160,7 +147,7 @@ public class ContainerPanel extends JPanel {
 
     public void pickItem() {
         containerInventory.updateContents(slots);
-        String tempName = pickedName;
+        Item tempItem = picked.getItem();
         InventorySlot slot;
         if (isOnSlot()) {
             slot = getSlotOn();
@@ -168,32 +155,27 @@ public class ContainerPanel extends JPanel {
 
         //------- Pick Item --------
         ItemStack stack = slot.stack;
-        int tempAm = pickedAmount;
-        int maxAmount = Items.getItem(stack.itemName).maxStack;
-        if (!Objects.equals(tempName, stack.itemName)) {
-            pickedName = stack.itemName;
-            pickedAmount = stack.amount;
-            stack.itemName = tempName;
-            stack.amount = tempAm;
-        } else if (stack.amount + pickedAmount <= maxAmount) {
-            stack.amount += pickedAmount;
-            pickedName = nullIt;
-            pickedAmount = 0;
+        int tempAm = picked.getAmount();
+        int maxAmount = stack.getItem().maxStack;
+        if (tempItem != stack.getItem()) {
+            picked.setItem(stack.getItem());
+            picked.setAmount(stack.getAmount());
+            stack.setItem(tempItem);
+            stack.setAmount(tempAm);
+        } else if (stack.getAmount() + picked.getAmount() <= maxAmount) {
+            stack.grow(picked.getAmount());
+            picked.setEmpty();
         } else {
-            int slotTempAmount = stack.amount;
-            stack.amount = maxAmount;
-            pickedAmount -= (maxAmount-slotTempAmount);
+            int slotTempAmount = stack.getAmount();
+            stack.setAmount(maxAmount);
+            picked.shrink(maxAmount-slotTempAmount);
         }
-        if (pickedAmount == 0) {
-            pickedName = nullIt;
-        }
-        player.hotbarPanel.dirty = true;
 
         //--------------------------
-        if (!Objects.equals(tempName, slot.stack.itemName)) {
+        if (tempItem != slot.stack.getItem()) {
             pickedImage = slot.pickedItemIm;
         }
-        if (pickedAmount == 0) {
+        if (picked.isEmpty()) {
             pickedImage = null;
         }
         containerInventory.updateContents(slots);
@@ -201,27 +183,27 @@ public class ContainerPanel extends JPanel {
     }
 
     public void addItemStackTo(ItemStack stack, InventorySlot[] slots) {
-        int amount = stack.amount;
-        String nameId = stack.itemName;
+        int amount = stack.getAmount();
+        Item item = stack.getItem();
         int firstEmpty = -1;
-        int maxStack = Items.getItem(nameId).maxStack;
-        if (!Objects.equals(nameId, nullIt)) {
+        int maxStack = item.maxStack;
+        if (!stack.isEmpty()) {
             for (int i = 0; i < slots.length; i++) {
-                if (Objects.equals(slots[i].stack.itemName, nameId)) {
-                    if (slots[i].stack.amount + amount <= maxStack) {
-                        slots[i].stack.itemName = nameId;
-                        slots[i].stack.amount += amount;
+                if (Objects.equals(slots[i].stack.getItem(), item)) {
+                    if (slots[i].stack.getAmount() + amount <= maxStack) {
+                        slots[i].stack.setItem(item);
+                        slots[i].stack.grow(amount);
                         return;
                     } else {
-                        amount -= maxStack - slots[i].stack.amount;
-                        slots[i].stack.amount = maxStack;
+                        amount -= maxStack - slots[i].stack.getAmount();
+                        slots[i].stack.setAmount(maxStack);
                     }
-                } else if (Objects.equals(slots[i].stack.itemName, nullIt) && firstEmpty == -1) {
+                } else if (slots[i].stack.isEmpty() && firstEmpty == -1) {
                     firstEmpty = i;
                 }
             }
-            slots[firstEmpty].stack.itemName = nameId;
-            slots[firstEmpty].stack.amount = amount;
+            slots[firstEmpty].stack.setItem(item);
+            slots[firstEmpty].stack.setAmount(amount);
         }
 
     }
@@ -238,17 +220,13 @@ public class ContainerPanel extends JPanel {
         if (isPlayerSlot()) addItemStackTo(stack, slots);
         else addItemStackTo(stack, playerSlots);
 
-        slot.stack.itemName = nullIt;
-        slot.stack.amount = 0;
-
-        player.hotbarPanel.dirty = true;
-
+        slot.stack.setEmpty();
 
         containerInventory.updateContents(slots);
         player.hotbarPanel.dirty = true;
     }
 
-    private boolean isPlayerSlot() {
+    boolean isPlayerSlot() {
         for (InventorySlot s : playerSlots) {
             if (s.mouseOn) {
                 return true;
@@ -283,11 +261,11 @@ public class ContainerPanel extends JPanel {
             keyH.rightClickPressed = false;
         } else if (keyH.isNumPressed()) {
             exchangeItems();
-            keyH.numbers[keyH.getNumPressed()] = false;
+            keyH.hotbarNumbers[keyH.getNumPressed()] = false;
         }
 
         updatePickedItemIm();
-        if (!Objects.equals(pickedName, nullIt)) {
+        if (!picked.isEmpty()) {
             g2.drawImage(pickedImage, MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x - pickedImage.getWidth()/2, MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y - pickedImage.getHeight()/2, null);
         }
         if (slotOn != null) {
@@ -306,10 +284,10 @@ public class ContainerPanel extends JPanel {
 
     protected BufferedImage getSlotInfoImage(InventorySlot slot) {
         ItemStack stack = slot.stack;
-        if (stack.item == Items.NULL || stack.amount <= 0) return null;
+        if (stack.isEmpty() || stack.getAmount() <= 0) return null;
         Font font = new Font("Arial", Font.BOLD, 20);
         FontMetrics fm = getFontMetrics(font);
-        int width = fm.stringWidth(stack.itemName) + 25;
+        int width = fm.stringWidth(stack.getItemName()) + 25;
         int height = fm.getHeight() + 10;
         BufferedImage image = new BufferedImage(width, height, Transparency.TRANSLUCENT);
         Graphics2D g2 = image.createGraphics();
@@ -319,7 +297,7 @@ public class ContainerPanel extends JPanel {
         g2.drawRoundRect(0, 0, width, height, 10, 10);
         g2.setFont(font);
         g2.setColor(Color.WHITE);
-        g2.drawString(stack.itemName, 15, height - 10);
+        g2.drawString(stack.getItemName(), 15, height - 10);
 
         return image;
     }
@@ -369,17 +347,17 @@ public class ContainerPanel extends JPanel {
         pickedImage = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2it = pickedImage.createGraphics();
 
-        if (!Objects.equals(pickedName, nullIt)) {
-            g2it.drawImage(ItemTextureLoader.get(pickedName), 8, 8, size - 16, size - 16, null);
-            if (pickedAmount > 1) {
+        if (!picked.isEmpty()) {
+            g2it.drawImage(ItemTextureLoader.get(picked.getItem()), 8, 8, size - 16, size - 16, null);
+            if (picked.getAmount() > 1) {
                 g2it.setColor(Color.BLACK);
                 g2it.setFont(new Font("Arial", Font.BOLD, 22));
                 FontMetrics fm = g2it.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(pickedAmount));
+                int textWidth = fm.stringWidth(Integer.toString(picked.getAmount()));
 
-                g2it.drawString(Integer.toString(pickedAmount), size - textWidth - 1, size - 4);
+                g2it.drawString(Integer.toString(picked.getAmount()), size - textWidth - 1, size - 4);
                 g2it.setColor(Color.WHITE);
-                g2it.drawString(Integer.toString(pickedAmount), size - textWidth - 3, size - 6);
+                g2it.drawString(Integer.toString(picked.getAmount()), size - textWidth - 3, size - 6);
             }
         }
     }

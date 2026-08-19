@@ -35,6 +35,9 @@ public class TileModels {
     public static SimpleTileModel OAK_PLANKS = createSimple(Tiles.OAK_PLANKS, "oak_planks");
     public static SimpleTileModel SPRUCE_PLANKS = createSimple(Tiles.SPRUCE_PLANKS, "spruce_planks");
     public static SimpleTileModel STRUCTURE_VOID = createSimple(Tiles.STRUCTURE_VOID, "structure_void");
+    public static TileModel<BedTile> BED = create(Tiles.BED, "bed");
+    public static SimpleTileModel GRAVE = createSimple(Tiles.GRAVE, "grave");
+    public static SimpleTileModel COBWEB = createSimple(Tiles.COBWEB, "cobweb");
 
 
     private static <T extends Tile> TileModel<T> create(T tile, String name) {

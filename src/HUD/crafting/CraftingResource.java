@@ -3,7 +3,7 @@ package HUD.crafting;
 
 import HUD.Inventory;
 import HUD.ItemStack;
-import items.ItemTags;
+import items.tags.ItemTags;
 
 public class CraftingResource {
 

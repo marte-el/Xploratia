@@ -5,6 +5,7 @@ import tiles.states.models.TileModels;
 import tiles.states.property_enums.FluidsNeighbors;
 import tiles.states.TileStateContext;
 import tiles.states.TileStatesProperties;
+import tiles.tags.TileTags;
 import world.World;
 
 public class Air extends Tile {

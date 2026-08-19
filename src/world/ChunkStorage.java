@@ -1,12 +1,9 @@
 package world;
 
+import entity.Entity;
 import entity.EntityType;
 import main.GamePanel;
-import tiles.tile_entities.ChestTileEntity;
-import tiles.tile_entities.LootChestTileEntity;
-import tiles.tile_entities.SpawnerTileEntity;
-import tiles.tile_entities.TileEntity;
-import util.loot_tables.ChestLootTableTypes;
+import tiles.tile_entities.*;
 
 import java.io.*;
 import java.sql.*;
@@ -116,6 +113,13 @@ public class ChunkStorage {
                 te.save(dos);
             }
 
+            List<Entity> entitiesToSave = chunk.eManager.entities.stream().filter(e -> e.hasToSave).toList();
+            dos.writeInt(entitiesToSave.size());
+            for (Entity e : entitiesToSave) {
+                dos.writeUTF(e.name);
+                e.save(dos);
+            }
+
             return bos.toByteArray();
         }
     }
@@ -152,6 +156,16 @@ public class ChunkStorage {
                 chunk.tileEntityManager.tileEntities.add(te);
             }
 
+            int entitiesListSize = dis.readInt();
+            for (int i = 0; i < entitiesListSize; i++) {
+                String name = dis.readUTF();
+                Entity e = EntityType.getEntity(name, gp.world);
+                if (e != null) {
+                    e.load(dis);
+                    chunk.eManager.addEntity(e);
+                }
+            }
+
             return chunk;
         }
     }
@@ -161,6 +175,7 @@ public class ChunkStorage {
             case "loot_chest" -> new LootChestTileEntity( 0, 0, 0, world, null);
             case "chest" -> new ChestTileEntity(0, 0, 0, world); // temporal, overwrite in load()
             case "spawner" -> new SpawnerTileEntity(0, 0, 0, EntityType.ZOMBIE, world, -1);
+            case "grave" -> new GraveTileEntity(0, 0, 0, world.getPlayer());
             default -> throw new IllegalArgumentException("Unknown TileEntity type: " + type);
         };
     }

@@ -15,9 +15,15 @@ public class GameImages {
     public static BufferedImage breaking3 = breakingSetup(3);
     public static BufferedImage breaking4 = breakingSetup(4);
 
-    public static BufferedImage craftingButton = setup("craft_button");
+    public static BufferedImage left_click = setup("left_click", 50);
+    public static BufferedImage right_click = setup("right_click", 50);
+
+    public static BufferedImage craftingButton = setup("craft_button", 70);
     public static BufferedImage disabledCraftingButton = translucentSetup("craft_button");
-    public static BufferedImage pressedCraftingButton = setup("craft_button_pressed");
+    public static BufferedImage pressedCraftingButton = setup("craft_button_pressed", 70);
+
+    public static BufferedImage arrow_left = setup("arrow_left", 30);
+    public static BufferedImage arrow_right = setup("arrow_right", 30);
 
 
     private static BufferedImage breakingSetup(int type) {
@@ -68,8 +74,8 @@ public class GameImages {
     }
 
 
-    private static BufferedImage setup(String name) {
-        BufferedImage scaled = new BufferedImage(70, 70, Transparency.TRANSLUCENT);
+    private static BufferedImage setup(String name, int size) {
+        BufferedImage scaled = new BufferedImage(size, size, Transparency.TRANSLUCENT);
         Graphics2D g2 = scaled.createGraphics();
         String location = "util/images/" + name + ".png";
 
@@ -80,7 +86,7 @@ public class GameImages {
             return null;
         }
         try {
-            g2.drawImage(ImageIO.read(is), 0, 0, 70, 70, null);
+            g2.drawImage(ImageIO.read(is), 0, 0, size, size, null);
             g2.dispose();
 
         } catch (Exception e) {

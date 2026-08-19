@@ -1,5 +1,6 @@
 package HUD;
 
+import items.ArmorType;
 import items.Item;
 import items.Items;
 import items.ItemTextureLoader;
@@ -15,6 +16,8 @@ public class InventorySlot {
     public ItemStack stack;
     public BufferedImage img, imgOn, pickedItemIm;
     public boolean mouseOn;
+    public boolean individual = false;
+    public ArmorType armorType;
     public InventorySlot() {
         this.stack = new ItemStack();
     }
@@ -25,6 +28,7 @@ public class InventorySlot {
 
     public void update() {
         stack.update();
+        stack.getItem();
     }
 
     public void drawSlot() {
@@ -34,18 +38,18 @@ public class InventorySlot {
         g2.fillRect(x, y, size, size);
         g2.setColor(new Color(100, 100, 100));
         g2.drawRect(x, y, size-1, size-1);
-        Item item = Items.getItem(stack.itemName);
-        if (item != Items.NULL) {
+        Item item = stack.getItem();
+        if (!stack.isEmpty()) {
             g2.drawImage(ItemTextureLoader.get(item), x + 8, y + 8, size - 16, size - 16, null);
-            if (stack.amount > 1) {
+            if (stack.getAmount() > 1) {
                 g2.setColor(Color.BLACK);
                 g2.setFont(new Font("Arial", Font.BOLD, 20));
                 FontMetrics fm = g2.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(stack.amount));
+                int textWidth = fm.stringWidth(Integer.toString(stack.getAmount()));
 
-                g2.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 1, y + size - 4);
+                g2.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 1, y + size - 4);
                 g2.setColor(Color.WHITE);
-                g2.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 3, size + y - 6);
+                g2.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 3, size + y - 6);
             }
         }
         imgOn = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
@@ -55,34 +59,34 @@ public class InventorySlot {
         g2On.setColor(new Color(100, 100, 100));
         g2On.drawRect(x, y, size-1, size-1);
 
-        if (item != Items.NULL) {
+        if (!stack.isEmpty()) {
             g2On.drawImage(ItemTextureLoader.get(item), x + 8, y + 8, size - 16, size - 16, null);
-            if (stack.amount > 1) {
+            if (stack.getAmount() > 1) {
                 g2On.setColor(Color.BLACK);
                 g2On.setFont(new Font("Arial", Font.BOLD, 20));
                 FontMetrics fm = g2On.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(stack.amount));
+                int textWidth = fm.stringWidth(Integer.toString(stack.getAmount()));
 
-                g2On.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 1, y + size - 4);
+                g2On.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 1, y + size - 4);
                 g2On.setColor(Color.WHITE);
-                g2On.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 3, size + y - 6);
+                g2On.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 3, size + y - 6);
             }
         }
 
         pickedItemIm = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2it = pickedItemIm.createGraphics();
 
-        if (item != Items.NULL) {
+        if (!stack.isEmpty()) {
             g2it.drawImage(ItemTextureLoader.get(item), x + 8, y + 8, size - 12, size - 12, null);
-            if (stack.amount > 1) {
+            if (stack.getAmount() > 1) {
                 g2it.setColor(Color.BLACK);
                 g2it.setFont(new Font("Arial", Font.BOLD, 22));
                 FontMetrics fm = g2it.getFontMetrics();
-                int textWidth = fm.stringWidth(Integer.toString(stack.amount));
+                int textWidth = fm.stringWidth(Integer.toString(stack.getAmount()));
 
-                g2it.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 1, y + size - 4);
+                g2it.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 1, y + size - 4);
                 g2it.setColor(Color.WHITE);
-                g2it.drawString(Integer.toString(stack.amount), this.x + size - textWidth - 3, size + y - 6);
+                g2it.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 3, size + y - 6);
             }
         }
     }
@@ -95,17 +99,58 @@ public class InventorySlot {
         g2.setColor(new Color(200, 200, 200));
         g2.fillRect(x+5, y+5, size-10, size-10);
 
-        if (!Objects.equals(stack.itemName, Items.nullIt)) {
-            g2.drawImage(ItemTextureLoader.get(stack.itemName), x+8, y+8, size-16, size-16, null);
-            if (stack.amount > 1) {
+        Item item = stack.getItem();
+
+        if (!stack.isEmpty()) {
+            g2.drawImage(ItemTextureLoader.get(stack.getItem()), x+8, y+8, size-16, size-16, null);
+            if (stack.getAmount() > 1) {
                 g2.setColor(Color.BLACK);
                 g2.setFont(new Font("Arial", Font.BOLD, 20));
-                g2.drawString(Integer.toString(stack.amount), x+size-18, y+size-6);
+                g2.drawString(Integer.toString(stack.getAmount()), x+size-18, y+size-6);
                 g2.setColor(Color.WHITE);
-                g2.drawString(Integer.toString(stack.amount), x+size-20, size+y-8);
+                g2.drawString(Integer.toString(stack.getAmount()), x+size-20, size+y-8);
 
             }
         }
+
+        imgOn = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2On = imgOn.createGraphics();
+        g2On.setColor(new Color(240, 240, 240));
+        g2On.fillRect(x, y, size, size);
+        g2On.setColor(new Color(100, 100, 100));
+        g2On.fillRect(x+5, y+5, size-10, size-10);
+
+        if (!stack.isEmpty()) {
+            g2On.drawImage(ItemTextureLoader.get(item), x + 8, y + 8, size - 16, size - 16, null);
+            if (stack.getAmount() > 1) {
+                g2On.setColor(Color.BLACK);
+                g2On.setFont(new Font("Arial", Font.BOLD, 20));
+                FontMetrics fm = g2On.getFontMetrics();
+                int textWidth = fm.stringWidth(Integer.toString(stack.getAmount()));
+
+                g2On.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 1, y + size - 4);
+                g2On.setColor(Color.WHITE);
+                g2On.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 3, size + y - 6);
+            }
+        }
+
+        pickedItemIm = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2it = pickedItemIm.createGraphics();
+
+        if (!stack.isEmpty()) {
+            g2it.drawImage(ItemTextureLoader.get(item), x + 8, y + 8, size - 12, size - 12, null);
+            if (stack.getAmount() > 1) {
+                g2it.setColor(Color.BLACK);
+                g2it.setFont(new Font("Arial", Font.BOLD, 22));
+                FontMetrics fm = g2it.getFontMetrics();
+                int textWidth = fm.stringWidth(Integer.toString(stack.getAmount()));
+
+                g2it.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 1, y + size - 4);
+                g2it.setColor(Color.WHITE);
+                g2it.drawString(Integer.toString(stack.getAmount()), this.x + size - textWidth - 3, size + y - 6);
+            }
+        }
+
 
         g2.dispose();
     }

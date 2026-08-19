@@ -17,6 +17,10 @@ public class Recipes {
     public static CraftingRecipe STONE_PICKAXE;
     public static CraftingRecipe WOODEN_AXE;
     public static CraftingRecipe STONE_AXE;
+    public static CraftingRecipe WOODEN_KNIFE;
+    public static CraftingRecipe STONE_KNIFE;
+    public static CraftingRecipe CHEST;
+
     public static void init() {
         OAK_PLANKS = register(Items.OAK_PLANKS);
         BIRCH_PLANKS = register(Items.BIRCH_PLANKS);
@@ -28,9 +32,12 @@ public class Recipes {
         WOODEN_SWORD = register(Items.WOODEN_SWORD);
         WOODEN_PICKAXE = register(Items.WOODEN_PICKAXE);
         WOODEN_AXE = register(Items.WOODEN_AXE);
+        WOODEN_KNIFE = register(Items.WOODEN_KNIFE);
         STONE_SWORD = register(Items.STONE_SWORD);
         STONE_PICKAXE = register(Items.STONE_PICKAXE);
         STONE_AXE = register(Items.STONE_AXE);
+        STONE_KNIFE = register(Items.STONE_KNIFE);
+        CHEST = register(Items.CHEST);
 
     }
 

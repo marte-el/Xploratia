@@ -2,8 +2,8 @@ package HUD.crafting;
 
 import HUD.ItemStack;
 import entity.player.Player;
-import items.ItemTag;
-import items.ItemTags;
+import items.tags.ItemTag;
+import items.tags.ItemTags;
 import items.ItemTextureLoader;
 import util.GameImages;
 
@@ -117,6 +117,9 @@ public class CraftingPanel extends JPanel {
                 g2.drawString(selectedRecipe.result.name, x, y+6);
 
                 g2.drawString("Amount per craft: " + selectedPossibility.resultAmount, 0, 200);
+                g2.setStroke(new BasicStroke(2f));
+                g2.drawImage(GameImages.arrow_left, getWidth() - 160, getHeight() - 30, 30, 30, null);
+                g2.drawImage(GameImages.arrow_right, getWidth() - 130, getHeight() - 30, 30, 30, null);
 
             }
 
@@ -160,6 +163,14 @@ public class CraftingPanel extends JPanel {
             }
             @Override
             public void mousePressed(MouseEvent e) {
+                Rectangle nextPossibilityButton = new Rectangle(recipePanel.getWidth() - 160, recipePanel.getHeight() - 30, 30, 30);
+                Rectangle previousPossibilityButton = new Rectangle(recipePanel.getWidth() - 130, recipePanel.getHeight() - 30, 30, 30);
+                if (nextPossibilityButton.contains(e.getPoint())) {
+                    nextPossibility();
+                }
+                if (previousPossibilityButton.contains(e.getPoint())) {
+                    previousPossibility();
+                }
             }
             @Override
             public void mouseReleased(MouseEvent e) {
@@ -198,6 +209,19 @@ public class CraftingPanel extends JPanel {
         return x > recipePanel.getWidth() - 90 && y > recipePanel.getHeight() - 70 && x < recipePanel.getWidth() - 20 && y < recipePanel.getHeight();
     }
 
+    protected void nextPossibility() {
+        int currentIndex = selectedRecipe.possibilities.indexOf(selectedPossibility);
+        this.selectedPossibility = selectedRecipe.possibilities.get((currentIndex + 1) % selectedRecipe.possibilities.size());
+        resourcesNeededPanel.repaint();
+        recipePanel.repaint();
+    }
+    protected void previousPossibility() {
+        int currentIndex = selectedRecipe.possibilities.indexOf(selectedPossibility);
+        int size = selectedRecipe.possibilities.size();
+        this.selectedPossibility = selectedRecipe.possibilities.get((currentIndex + size - 1) % size);
+        resourcesNeededPanel.repaint();
+        recipePanel.repaint();
+    }
 
     protected void setRecipe(CraftingRecipe recipe) {
         if (recipe != null) {

@@ -1,0 +1,21 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "stone",
+          "amount": 1
+        },
+        {
+          "item": "rope",
+          "amount": 1
+        },
+        {
+          "item": "stick",
+          "amount": 2
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

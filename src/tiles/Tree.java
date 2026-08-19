@@ -33,7 +33,7 @@ public class Tree extends Tile {
             case BIRCH -> Registry.getTileName(Tiles.BIRCH_TREE);
             case SPRUCE -> Registry.getTileName(Tiles.SPRUCE_TREE);
         };
-        chunk.setTile(tileX - chunk.chunkX * Chunk.defaultSize, tileY - chunk.chunkY * Chunk.defaultSize, layer, name);
+        chunk.setGenerateTile(tileX - chunk.chunkX * Chunk.defaultSize, tileY - chunk.chunkY * Chunk.defaultSize, layer, name);
     }
 
 }

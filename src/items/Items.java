@@ -10,7 +10,7 @@ public class Items {
     public static TileItem<Tile> GRASS = registerSimpleTileItem(1, Tiles.GRASS);
     public static TileItem<Tile> BRICKS = registerSimpleTileItem(2, Tiles.BRICKS);
     public static TileItem<DoorBlock> DOOR = registerTileItem(3, Tiles.DOOR, new Item.Properties().setMaxStack(16));
-    public static Weapon STONE_SWORD = registerWeapon(4, "stone_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.STONE, 2.5f, 2f, 140D);
+    public static Weapon STONE_SWORD = registerWeapon(4, "stone_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.STONE, 2.5f, 2f, 140D, 3);
     public static TileItem<SpawnerTile> SPAWNER = registerTileItem(5, Tiles.SPAWNER, new Item.Properties().setMaxStack(1));
     public static TileItem<ChestTile> CHEST = registerTileItem(6, Tiles.CHEST, new Item.Properties().setMaxStack(4));
     public static TileItem<Tile> STONE = registerSimpleTileItem(7, Tiles.STONE);
@@ -26,8 +26,8 @@ public class Items {
     public static TileItem<Tile> BIRCH_PLANKS = registerSimpleTileItem(15, Tiles.BIRCH_PLANKS);
 
     public static Item STICK = registerItem(16, new Item("stick", new Item.Properties().setType(ItemTypes.ITEM).setMaxStack(64)));
-    public static Weapon WOODEN_SWORD = registerWeapon(17, "wooden_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.WOODEN, 1.5f, 2f, 140D);
-    public static Weapon IRON_SWORD = registerWeapon(18, "iron_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.IRON, 4f, 2f, 140D);
+    public static Weapon WOODEN_SWORD = registerWeapon(17, "wooden_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.WOODEN, 1.5f, 2f, 140D, 3);
+    public static Weapon IRON_SWORD = registerWeapon(18, "iron_sword", ItemTypes.SWORD, ToolAndWeaponsLevels.IRON, 4f, 2f, 140D, 4);
 
     public static Tool WOODEN_PICKAXE = registerTool(19, "wooden_pickaxe", ItemTypes.PICKAXE, ToolAndWeaponsLevels.WOODEN, 3f);
     public static Tool STONE_PICKAXE = registerTool(20, "stone_pickaxe", ItemTypes.PICKAXE, ToolAndWeaponsLevels.STONE, 6f);
@@ -42,6 +42,22 @@ public class Items {
     public static Tool IRON_AXE = registerTool(25, "iron_axe", ItemTypes.AXE, ToolAndWeaponsLevels.IRON, 10f);
 
     public static TileItem<Tile> STRUCTURE_VOID = registerSimpleTileItem(26, Tiles.STRUCTURE_VOID);
+    public static TileItem<BedTile> BED = registerTileItem(27, Tiles.BED, new Item.Properties().setMaxStack(1));
+
+    public static Armor HELMET = registerArmor(28, "helmet", ArmorType.HELMET, 1.1f);
+    public static Armor CHESTPLATE = registerArmor(29, "chestplate", ArmorType.CHESTPLATE, 1.5f);
+    public static Armor PANTS = registerArmor(30, "pants", ArmorType.PANTS, 1.25f);
+    public static Armor BOOTS = registerArmor(31, "boots", ArmorType.BOOTS, 1.1f);
+
+    public static Weapon IRON_KNIFE = registerWeapon(32, "iron_knife", ItemTypes.SWORD, ToolAndWeaponsLevels.IRON, 3f, 1f, 90D, 2);
+    public static Weapon STONE_KNIFE = registerWeapon(33, "stone_knife", ItemTypes.SWORD, ToolAndWeaponsLevels.STONE, 2f, 1.25f, 90D, 2);
+    public static Weapon WOODEN_KNIFE = registerWeapon(34, "wooden_knife", ItemTypes.SWORD, ToolAndWeaponsLevels.WOODEN, 1.25f, 1.5f, 90D, 2);
+
+    public static BowItem BOW = registerItem(35, new BowItem());
+    public static ArrowItem ARROW = registerItem(36, new ArrowItem());
+
+    public static TileItem<Tile> COBWEB = registerSimpleTileItem(37, Tiles.COBWEB, new Item.Properties().setMaxStack(8));
+    public static Item SCISSORS = registerTool(38, "scissors", ItemTypes.SCISSOR, ToolAndWeaponsLevels.IRON, 15f);
 
     public static <I extends Item> I registerItem(int id, I item) {
         return Registry.registerItem(id, item.name, item);
@@ -52,9 +68,14 @@ public class Items {
 
         return (T) Registry.registerItem(id, tool.name, tool);
     }
+    public static Armor registerArmor(int id, String name, ArmorType type, float damageResist) {
+        Armor armor = new Armor(name, new Item.Properties().setMaxStack(1).setType(ItemTypes.ARMOR), damageResist, type);
+
+        return Registry.registerItem(id, armor.name, armor);
+    }
     @SuppressWarnings("unchecked")
-    public static <T extends Weapon> T registerWeapon(int id, String name, ItemTypes type, ToolAndWeaponsLevels level, float damageMultiplier, float attackCooldownMultiplier, double reachAngle) {
-        Weapon weapon = new Weapon(name, new Item.Properties().setMaxStack(1).setType(type), level, damageMultiplier, attackCooldownMultiplier, reachAngle);
+    public static <T extends Weapon> T registerWeapon(int id, String name, ItemTypes type, ToolAndWeaponsLevels level, float damageMultiplier, float attackCooldownMultiplier, double reachAngle, int reachDistance) {
+        Weapon weapon = new Weapon(name, new Item.Properties().setMaxStack(1).setType(type), level, damageMultiplier, attackCooldownMultiplier, reachAngle, reachDistance);
 
         return (T) Registry.registerItem(id, weapon.name, weapon);
     }

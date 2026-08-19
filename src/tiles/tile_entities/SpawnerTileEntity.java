@@ -3,7 +3,7 @@ package tiles.tile_entities;
 import entity.EntityType;
 import util.Hitbox;
 import main.GamePanel;
-import tiles.TileTags;
+import tiles.tags.TileTags;
 import tiles.Tiles;
 import world.World;
 
@@ -12,12 +12,11 @@ import java.awt.*;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.util.Objects;
 
 public class SpawnerTileEntity extends TileEntity {
 
     public int cooldown = 0;
-    public static final int cooldownInTicks = 600; //10s
+    public static final int cooldownInTicks = 120; //5s
     public static final int activationRadius = 8;
     public boolean activated = false;
     public EntityType mob;
@@ -35,8 +34,9 @@ public class SpawnerTileEntity extends TileEntity {
             spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
         } else {
             spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
-            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*2 * GamePanel.tileSize, radius*2 * GamePanel.tileSize);
         }
+        this.spawnAreaRadius = radius;
 
     }
 
@@ -48,7 +48,7 @@ public class SpawnerTileEntity extends TileEntity {
             spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
         } else {
             spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
-            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*2 * GamePanel.tileSize, radius*2 * GamePanel.tileSize);
         }
         this.spawnAreaRadius = radius;
 
@@ -101,7 +101,7 @@ public class SpawnerTileEntity extends TileEntity {
             spawnArea.setSize(8 * GamePanel.tileSize, 8 * GamePanel.tileSize);
         } else {
             spawnArea.setRelativePos(-radius * GamePanel.tileSize, -radius * GamePanel.tileSize);
-            spawnArea.setSize(radius*radius * GamePanel.tileSize, radius*radius * GamePanel.tileSize);
+            spawnArea.setSize(radius*2 * GamePanel.tileSize, radius*2 * GamePanel.tileSize);
         }
     }
 
@@ -115,12 +115,12 @@ public class SpawnerTileEntity extends TileEntity {
         boolean temp = activated;
         activated = isPlayerNearby(world, posX, posY);
         if (activated) {
-            cooldown--;
             if (cooldown <= 0) {
                 spawnEntityPack();
                 cooldown = cooldownInTicks;
             }
         }
+        cooldown--;
         if (temp != activated) Tiles.SPAWNER.update(world, posX, posY, layer);
     }
 

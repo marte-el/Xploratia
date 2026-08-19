@@ -5,7 +5,9 @@ import java.util.Objects;
 public enum ChestLootTableTypes {
     SIMPLE_DUNGEON_1("simple_dungeon_1"),
     SIMPLE_DUNGEON_2("simple_dungeon_2"),
-    SIMPLE_DUNGEON_3("simple_dungeon_3");
+    SIMPLE_DUNGEON_3("simple_dungeon_3"),
+    SHACK_1("shack_1"),
+    SHACK_2("shack_2");
 
     public final String name;
     public final int id;

@@ -3,6 +3,7 @@ package HUD;
 import items.Items;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public class ContainerInventory {
@@ -24,32 +25,35 @@ public class ContainerInventory {
     public void copyOf(ContainerInventory ci) {
         int noSlots = Math.min(size, ci.size);
         for (int i = 0; i < noSlots; i++) {
-            stacks[i] = new ItemStack(ci.stacks[i].itemName, ci.stacks[i].amount);
+            stacks[i] = new ItemStack(ci.stacks[i].getItemName(), ci.stacks[i].getAmount());
         }
     }
 
     public void addItemStack(String nameId, int amount) {
-        int firstEmpty = -1;
+        ItemStack firstEmpty = null;
         int maxStack = Items.getItem(nameId).maxStack;
         if (!Objects.equals(nameId, nullIt)) {
-            for (int i = 0; i < stacks.length; i++) {
-                if (Objects.equals(stacks[i].itemName, nameId)) {
-                    if (stacks[i].amount + amount <= maxStack) {
-                        stacks[i].itemName = nameId;
-                        stacks[i].amount += amount;
+            ItemStack[] copy = Arrays.stream(stacks).toArray(ItemStack[]::new);
+            for (ItemStack stack : copy) {
+                if (Objects.equals(stack.getItemName(), nameId)) {
+                    if (stack.getAmount() + amount <= maxStack) {
+                        stack.setItemName(nameId);
+                        stack.grow(amount);
                         return;
                     } else {
-                        amount -= maxStack - stacks[i].amount;
-                        stacks[i].amount = maxStack;
+                        amount -= maxStack - stack.getAmount();
+                        stack.setAmount(maxStack);
                     }
-                } else if (Objects.equals(stacks[i].itemName, nullIt) && firstEmpty == -1) {
-                    firstEmpty = i;
+                } else if (stack.getItem() == Items.NULL && firstEmpty == null) {
+                    firstEmpty = stack;
                 }
             }
-            stacks[firstEmpty].itemName = nameId;
-            stacks[firstEmpty].amount = amount;
-        }
+            if (firstEmpty != null) {
+                firstEmpty.setItemName(nameId);
+                firstEmpty.setAmount(amount);
 
+            }
+        }
     }
 
     public void open(Inventory inv, boolean isFirst, @Nullable ContainerInventory secondContainer) {
@@ -83,26 +87,6 @@ public class ContainerInventory {
     }
 
     public void addItemStack(ItemStack itemStack) {
-        String nameId = itemStack.itemName;
-        int amount = itemStack.amount;
-        int firstEmpty = -1;
-        if (!Objects.equals(nameId, nullIt)) {
-            for (int i = 0; i < stacks.length; i++) {
-                if (Objects.equals(stacks[i].itemName, nameId)) {
-                    if (stacks[i].amount + amount <= itemStack.maxStack) {
-                        stacks[i].itemName = nameId;
-                        stacks[i].amount += amount;
-                        return;
-                    } else {
-                        amount -= itemStack.maxStack - stacks[i].amount;
-                        stacks[i].amount = itemStack.maxStack;
-                    }
-                } else if (Objects.equals(stacks[i].itemName, nullIt) && firstEmpty == -1) {
-                    firstEmpty = i;
-                }
-            }
-            stacks[firstEmpty].itemName = nameId;
-            stacks[firstEmpty].amount = amount;
-        }
+        addItemStack(itemStack.getItemName(), itemStack.getAmount());
     }
 }

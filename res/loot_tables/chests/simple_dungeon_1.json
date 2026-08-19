@@ -1,17 +1,20 @@
 {
   "pools": [
     {
-      "rolls": {"min": 2, "max": 4},
+      "rolls": {"min": 4, "max": 6},
       "entries": [
-        {"item_name": "stone", "weight": 3, "max": 10, "min": 4},
-        {"item_name": "grass", "weight": 5, "max": 20, "min": 10},
-        {"item_name": "door", "weight": 2, "max": 3, "min": 1}
+        {"item_name": "stone", "weight": 5, "max": 15, "min": 8},
+        {"item_name": "#logs", "weight": 5, "max": 8, "min": 4},
+        {"item_name": "stick", "weight": 8, "max": 20, "min": 10},
+        {"item_name": "plant_fiber", "weight": 4, "max": 10, "min": 6},
+        {"item_name": "NanO", "weight": 4, "max": 0, "min": 0}
       ]
     },
     {
       "rolls": {"min": 1, "max": 1},
       "entries": [
-        {"item_name": "stone_sword", "weight": 1, "max": 1, "min": 1},
+        {"item_name": "#wooden", "weight": 4, "max": 1, "min": 1},
+        {"item_name": "#stone", "weight": 2, "max": 1, "min": 1},
         {"item_name": "NanO", "weight": 2, "max": 0, "min": 0}
       ]
     }

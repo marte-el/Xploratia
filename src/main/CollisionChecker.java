@@ -2,12 +2,13 @@ package main;
 
 import entity.Direction;
 import entity.Entity;
+import entity.LivingEntity;
+import entity.ProjectileEntity;
 import entity.player.Player;
 import tiles.*;
 import tiles.states.TileStateContext;
 import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
-import tiles.tile_entities.TileEntity;
 import util.Hitbox;
 import world.Chunk;
 import world.World;
@@ -98,6 +99,23 @@ public class CollisionChecker {
                 entityUpAbsY < entity2DownAbsY;
     }
 
+    public static boolean intersectsWithHitHitbox(Entity entity, Entity entity2) {
+        int entityLeftAbsX = entity.worldX + entity.hitHitbox.x;
+        int entityRightAbsX = entityLeftAbsX + entity.hitHitbox.width;
+        int entityUpAbsY = entity.worldY + entity.hitHitbox.y;
+        int entityDownAbsY = entityUpAbsY + entity.hitHitbox.height;
+
+        int entity2LeftAbsX = entity2.worldX + entity2.hitHitbox.x;
+        int entity2RightAbsX = entity2LeftAbsX + entity2.hitHitbox.width;
+        int entity2UpAbsY = entity2.worldY + entity2.hitHitbox.y;
+        int entity2DownAbsY = entity2UpAbsY + entity2.hitHitbox.height;
+
+        return entityRightAbsX > entity2LeftAbsX &&
+                entityLeftAbsX < entity2RightAbsX &&
+                entityDownAbsY > entity2UpAbsY &&
+                entityUpAbsY < entity2DownAbsY;
+    }
+
     private <T extends Tile> boolean checkCollision(Entity entity) {
         int entityLeftAbsX = entity.worldX + entity.colHitbox.x;
         int entityRightAbsX = entityLeftAbsX + entity.colHitbox.width;
@@ -113,10 +131,10 @@ public class CollisionChecker {
                 continue;
             }
 
-            int startX = Math.max(0, (entityLeftAbsX - chunkPixelX) / GamePanel.tileSize);
-            int endX = Math.min(chunk.width - 1, (entityRightAbsX - chunkPixelX) / GamePanel.tileSize);
-            int startY = Math.max(0, (entityUpAbsY - chunkPixelY) / GamePanel.tileSize);
-            int endY = Math.min(chunk.height - 1, (entityDownAbsY - chunkPixelY) / GamePanel.tileSize);
+            int startX = Math.max(0, Math.floorDiv(entityLeftAbsX - chunkPixelX, GamePanel.tileSize));
+            int endX = Math.min(chunk.width - 1, Math.floorDiv(entityRightAbsX - chunkPixelX, GamePanel.tileSize));
+            int startY = Math.max(0, Math.floorDiv(entityUpAbsY - chunkPixelY, GamePanel.tileSize));
+            int endY = Math.min(chunk.height - 1, Math.floorDiv(entityDownAbsY - chunkPixelY, GamePanel.tileSize));
 
             for (int x = startX; x <= endX; x++) {
                 for (int y = startY; y <= endY; y++) {
@@ -161,13 +179,14 @@ public class CollisionChecker {
     }
 
     public void moveWithCollision(Player player) {
+        if (player.dead) return;
         int entityLeftAbsX = player.worldX + player.colHitbox.x+1;
         int entityRightAbsX = player.worldX + player.colHitbox.x + player.colHitbox.width-1;
         int entityUpAbsY = player.worldY + player.colHitbox.y+1;
         int entityDownAbsY = player.worldY + player.colHitbox.y + player.colHitbox.height-1;
 
 
-        if (player.keyH.rightPressed) {
+        if (player.keyH.walkRight) {
             if (checkCollision(player)) {
                 if (getXY(entityRightAbsX + player.speed+1) != getXY(entityRightAbsX)) {
                     if (getTileCollision(entityRightAbsX + player.speed+1, player.worldY + GamePanel.tileSize -1)) {
@@ -185,7 +204,7 @@ public class CollisionChecker {
                 }
             }
         }
-        if (player.keyH.leftPressed) {
+        if (player.keyH.walkLeft) {
             if (checkCollision(player)) {
                 if (getXY(entityLeftAbsX + player.speed+1) != getXY(entityLeftAbsX)) {
                     if (getTileCollision(entityLeftAbsX - player.speed - 1, player.worldY + GamePanel.tileSize -1)) {
@@ -202,7 +221,7 @@ public class CollisionChecker {
                 }
             }
         }
-        if (player.keyH.downPressed) {
+        if (player.keyH.walkBackward) {
             if (checkCollision(player)) {
                 if (getXY(entityDownAbsY + player.speed+1) != getXY(entityDownAbsY)) {
                     if (getTileCollision(player.worldX+24, entityDownAbsY + player.speed+1)) {
@@ -220,7 +239,7 @@ public class CollisionChecker {
                 }
             }
         }
-        if (player.keyH.upPressed) {
+        if (player.keyH.walkForward) {
             if (checkCollision(player)) {
                 if (getXY(entityUpAbsY - player.speed - 1) != getXY(entityUpAbsY)) {
                     if (!getTileCollision(player.worldX+24, entityUpAbsY - player.speed - 1)) {
@@ -325,6 +344,60 @@ public class CollisionChecker {
         }
     }
 
+    public LivingEntity projectileHasCollided(ProjectileEntity projectile) {
+        Rectangle rangeOfProjectile = new Rectangle(projectile.getTilePos().x - 1, projectile.getTilePos().y - 1, 3, 3);
+        for (LivingEntity e : world.getLivingEntitiesIn(rangeOfProjectile)) {
+            if (intersectsWithHitHitbox(e, projectile) && e != projectile.getThrower()) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    public void moveProjectileWithCol(ProjectileEntity entity) {
+        int dxToMove = entity.speedX;
+        int dyToMove = entity.speedY;
+
+        int maxStep = GamePanel.tileSize / 6;
+        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dxToMove), Math.abs(dyToMove)) / (double) maxStep));
+
+        double stepX = dxToMove / (double) steps;
+        double stepY = dyToMove / (double) steps;
+
+        double accX = 0, accY = 0;
+        boolean collidedX = false, collidedY = false;
+
+        for (int i = 0; i < steps; i++) {
+            accX += stepX;
+            int moveX = (int) accX;
+            accX -= moveX;
+
+            if (moveX != 0 && !collidedX) {
+                entity.worldX += moveX;
+                if (checkCollision(entity)) {
+                    entity.worldX -= moveX;
+                    collidedX = true;
+                }
+            }
+
+            accY += stepY;
+            int moveY = (int) accY;
+            accY -= moveY;
+
+            if (moveY != 0 && !collidedY) {
+                entity.worldY += moveY;
+                if (checkCollision(entity)) {
+                    entity.worldY -= moveY;
+                    collidedY = true;
+                }
+            }
+
+            if (collidedX && collidedY) break;
+        }
+
+        if (collidedX || collidedY) entity.setSpeed(0);
+    }
+
     public void knockbackEntWithCol(Entity entity, int dx, int dy, int speed) {
         double slope = (double) dy / dx;
         double angle = Math.atan(slope);
@@ -384,6 +457,50 @@ public class CollisionChecker {
         return true;
     }
 
+    public <T extends Tile> boolean hasLineOfSight(Entity entity1, int tileX, int tileY) {
+
+        int x0 = Math.floorDiv(entity1.worldX + GamePanel.tileSize /2, GamePanel.tileSize);
+        int y0 = Math.floorDiv(entity1.worldY + GamePanel.tileSize /2, GamePanel.tileSize);
+        int x1 = Math.floorDiv(tileX*GamePanel.tileSize + GamePanel.tileSize /2, GamePanel.tileSize);
+        int y1 = Math.floorDiv(tileY*GamePanel.tileSize + GamePanel.tileSize /2, GamePanel.tileSize);
+
+        int dx = Math.abs(x1 - x0);
+        int dy = Math.abs(y1 - y0);
+
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+
+        int err = dx - dy;
+        T finalTile = world.getTile(x1, y1, 1);
+
+        while (true) {
+            if ((x0 == x1 && y0 == y1) && finalTile.collision) break;
+            T tile = world.getTile(x0, y0, 1);
+            int meta = world.getTileMeta(x0, y0, 1);
+            boolean collision = tile.collision;
+
+            if (tile.dynamic) {
+                collision = !((Boolean) TileModels.getModel(tile).getState(meta).getValue(TileStatesProperties.OPEN));
+            }
+            if (collision) {
+                return false;
+            }
+
+            if (x0 == x1 && y0 == y1) break;
+
+            int e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                x0 += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                y0 += sy;
+            }
+        }
+        return true;
+    }
+
 
 
 /*
@@ -393,7 +510,7 @@ public class CollisionChecker {
 
         int tileNum1, tileNum2, tileNum3;
 
-        if (gp.keyH.upPressed && !gp.keyH.downPressed && !gp.keyH.rightPressed && !gp.keyH.leftPressed) {
+        if (gp.keyH.walkForward && !gp.keyH.walkBackward && !gp.keyH.walkRight && !gp.keyH.walkLeft) {
                 entityUpRow = (entityUpAbsY - entity.speed) / gp.tileSize;
                 tileNum1 = gp.world.mapTileNum[entityLeftCol][entityUpRow];
                 tileNum2 = gp.world.mapTileNum[entityRightCol][entityUpRow];
@@ -403,7 +520,7 @@ public class CollisionChecker {
                     entity.worldY -= entity.speed;
                 }
             }
-        if (!gp.keyH.upPressed && gp.keyH.downPressed && !gp.keyH.rightPressed && !gp.keyH.leftPressed) {
+        if (!gp.keyH.walkForward && gp.keyH.walkBackward && !gp.keyH.walkRight && !gp.keyH.walkLeft) {
             entityDownRow = (entityDownAbsY + entity.speed) / gp.tileSize;
             tileNum1 = gp.world.mapTileNum[entityLeftCol][entityDownRow];
             tileNum2 = gp.world.mapTileNum[entityRightCol][entityDownRow];
@@ -413,7 +530,7 @@ public class CollisionChecker {
                 entity.worldY += entity.speed;
             }
         }
-        if (!gp.keyH.upPressed && !gp.keyH.downPressed && !gp.keyH.rightPressed && gp.keyH.leftPressed) {
+        if (!gp.keyH.walkForward && !gp.keyH.walkBackward && !gp.keyH.walkRight && gp.keyH.walkLeft) {
             entityLeftCol = (entityLeftAbsX - entity.speed) / gp.tileSize;
             tileNum1 = gp.world.mapTileNum[entityLeftCol][entityUpRow];
             tileNum2 = gp.world.mapTileNum[entityLeftCol][entityDownRow];
@@ -423,7 +540,7 @@ public class CollisionChecker {
                 entity.worldX += entity.speed;
             }
         }
-        if (!gp.keyH.upPressed && !gp.keyH.downPressed && gp.keyH.rightPressed && !gp.keyH.leftPressed) {
+        if (!gp.keyH.walkForward && !gp.keyH.walkBackward && gp.keyH.walkRight && !gp.keyH.walkLeft) {
             entityRightCol = (entityRightAbsX + entity.speed) / gp.tileSize;
             tileNum1 = gp.world.mapTileNum[entityRightCol][entityUpRow];
             tileNum2 = gp.world.mapTileNum[entityRightCol][entityDownRow];
@@ -434,8 +551,8 @@ public class CollisionChecker {
             }
         }
     } else {
-            if (gp.keyH.upPressed && (gp.keyH.leftPressed || gp.keyH.rightPressed)) {
-                if (gp.keyH.rightPressed) {
+            if (gp.keyH.walkForward && (gp.keyH.walkLeft || gp.keyH.walkRight)) {
+                if (gp.keyH.walkRight) {
                     entityRightCol = (entityRightAbsX + entity.speed) / gp.tileSize;
                     tileNum1 = gp.world.mapTileNum[entityRightCol][entityUpRow];
                     tileNum2 = gp.world.mapTileNum[entityRightCol][entityUpRow];
@@ -444,7 +561,7 @@ public class CollisionChecker {
                     if (gp.world.tile[tileNum1].collision || gp.world.tile[tileNum2].collision || gp.world.tile[tileNum3].collision) {
                         entity.collisionOn = true;
                     }
-                } else if (gp.keyH.leftPressed) {
+                } else if (gp.keyH.walkLeft) {
                     entityLeftCol = (entityLeftAbsX - entity.speed) / gp.tileSize;
                     tileNum1 = gp.world.mapTileNum[entityLeftCol][entityUpRow];
                     tileNum2 = gp.world.mapTileNum[entityLeftCol][entityUpRow];
@@ -455,8 +572,8 @@ public class CollisionChecker {
                     }
                 }
             }
-            if (gp.keyH.downPressed && (gp.keyH.leftPressed || gp.keyH.rightPressed)) {
-                if (gp.keyH.rightPressed) {
+            if (gp.keyH.walkBackward && (gp.keyH.walkLeft || gp.keyH.walkRight)) {
+                if (gp.keyH.walkRight) {
                     entityRightCol = (entityRightAbsX + entity.speed) / gp.tileSize;
                     tileNum1 = gp.world.mapTileNum[entityRightCol][entityDownRow];
                     tileNum2 = gp.world.mapTileNum[entityRightCol][entityDownRow];
@@ -465,7 +582,7 @@ public class CollisionChecker {
                     if (gp.world.tile[tileNum1].collision || gp.world.tile[tileNum2].collision || gp.world.tile[tileNum3].collision) {
                         entity.collisionOn = true;
                     }
-                } else if (gp.keyH.leftPressed) {
+                } else if (gp.keyH.walkLeft) {
                     entityLeftCol = (entityLeftAbsX - entity.speed) / gp.tileSize;
                     tileNum1 = gp.world.mapTileNum[entityLeftCol][entityDownRow];
                     tileNum2 = gp.world.mapTileNum[entityLeftCol][entityDownRow];

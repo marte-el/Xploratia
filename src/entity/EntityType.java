@@ -1,8 +1,26 @@
 package entity;
 
+import HUD.ItemStack;
+import world.World;
+
 public enum EntityType {
-    ZOMBIE,
-    ITEM;
+    ZOMBIE("zombie"),
+    ITEM("item"),
+    SKELETON("skeleton");
+
+    public final String name;
+    EntityType(String name) {
+        this.name = name;
+    }
+
+    public static Entity getEntity(String name, World world) {
+        return switch (name) {
+            case "zombie" -> new Zombie(world);
+            case "item" -> new ItemEntity(world, new ItemStack());
+            case "skeleton" -> new Skeleton(world);
+            default -> null;
+        };
+    }
 
     public static int getIntEntityType(EntityType type) {
         return switch (type) {

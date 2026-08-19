@@ -33,7 +33,8 @@ public class DoorBlock extends Tile {
     }
 
     @Override
-    public void use(World world, int worldX, int worldY, int layer) {
+    public void use(Player player, int worldX, int worldY, int layer) {
+        World world = player.getWorld();
         Chunk c = world.getChunkIn(worldX, worldY);
         if (c == null) return;
 

@@ -72,23 +72,14 @@ public class ChestTile extends Tile {
 
         super.place(player, tileX, tileY, layer, stateContext, placeContext, entityType);
         chunk.tileEntityManager.addTileEntity(new ChestTileEntity(tileX, tileY, layer, world));
-        System.out.println("no null " + tileX + " " + tileY + " " + layer);
 
         if (stateContext != null && placeContext == null) {
             world.setMeta(tileX, tileY, layer, TileModels.CHEST.getMeta(stateContext));
         } else if (placeContext != null && stateContext == null) {
             TileStateContext newStateCtx = getDefaultState();
             newStateCtx.setValue(FACING, placeContext.getFacingDirection());
-            /*
-            System.out.println("Searching state: " + newStateCtx);
-            System.out.println("Available states in the model:");
-            for (Map.Entry<Integer, TileStateContext> e : TileModels.DOOR.stateByMeta.entrySet()) {
-                System.out.println("  meta=" + e.getKey() + " → " + e.getValue());
-            }
-            */
             world.setMeta(tileX, tileY, layer, TileModels.CHEST.getMeta(newStateCtx));
             int meta = getCorrectMeta(world, tileX, tileY, layer);
-            System.out.println("place: " + TileModels.CHEST.getState(meta));
             world.setMeta(tileX, tileY, layer, meta);
 
 
@@ -103,7 +94,7 @@ public class ChestTile extends Tile {
         TileEntityManager tEntMan = chunk.tileEntityManager;
         ChestTileEntity te = tEntMan.getTileEntityAt(tileX, tileY, layer);
         for (ItemStack is : te.getInventory().stacks) {
-            if (is.item != Items.NULL) {
+            if (is.getItem() != Items.NULL) {
                 chunk.eManager.spawnItem(tileX * GamePanel.tileSize, tileY * GamePanel.tileSize, is);
             }
         }
@@ -112,13 +103,16 @@ public class ChestTile extends Tile {
 
     @Override
     public void breakDropT(Player player, int tileX, int tileY, int layer, TileBreakOnContext ctx) {
-        super.breakDropT(player, tileX, tileY, layer, ctx);
+        breakT(player, tileX, tileY, layer);
+        for (ItemStack stack : getDrop(ctx)) {
+            player.give(stack);
+        }
     }
 
     @Override
-    public void use(World world, int worldX, int worldY, int layer) {
-        world.getChunkIn(worldX, worldY).tileEntityManager.getTileEntityAt(worldX, worldY, layer).use(world);
-        System.out.println("used");
+    public void use(Player player, int worldX, int worldY, int layer) {
+        player.getWorld().getChunkIn(worldX, worldY).tileEntityManager.getTileEntityAt(worldX, worldY, layer).use(player.getWorld());
+
     }
 
     public boolean isLeft(World wld, int tileX, int tileY, int layer) {
@@ -232,7 +226,7 @@ public class ChestTile extends Tile {
 
     @Override
     public <T extends Tile> void update(World wld, int tileX, int tileY, int layer) {
-        System.out.println("upd");
+
         TileStateContext ctx = TileModels.getModel(this).getState(wld.getTileMeta(tileX, tileY, layer));
         FacingDir facing = ctx.getValue(FACING);
         ctx.setValue(CHEST_TYPE, ChestType.SINGLE);

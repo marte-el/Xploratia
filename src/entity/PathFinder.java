@@ -4,6 +4,7 @@ import world.Chunk;
 import world.World;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class PathFinder {
 
@@ -26,7 +27,7 @@ public class PathFinder {
 
     }
 
-    public void findPath(int startX, int startY, int goalX, int goalY) {
+    public List<Node> findPath(int startX, int startY, int goalX, int goalY) {
 
         loadNodes();
 
@@ -51,6 +52,7 @@ public class PathFinder {
         setGoalNode(goalX, goalY);
         setNodesCost();
         search();
+        return path;
     }
 
 
@@ -72,20 +74,40 @@ public class PathFinder {
             currentNode.checked = true;
             checkedNodes.add(currentNode);
             openedNodes.remove(currentNode);
+            Node up = null;
+            Node down = null;
+            Node left = null;
+            Node right = null;
             // sides
-            if (y > 0) openNode(loadedNodes[x][y - 1]);
-            if (y < loadedNodes[0].length - 1) openNode(loadedNodes[x][y + 1]);
-            if (x > 0) openNode(loadedNodes[x - 1][y]);
-            if (x < loadedNodes.length - 1) openNode(loadedNodes[x + 1][y]);
+            if (y > 0) {
+                up = loadedNodes[x][y - 1];
+                openNode(up);
+            }
+            if (y < loadedNodes[0].length - 1) {
+                down = loadedNodes[x][y + 1];
+                openNode(down);
+            }
+            if (x > 0) {
+                left = loadedNodes[x - 1][y];
+                openNode(left);
+            }
+            if (x < loadedNodes.length - 1) {
+                right = loadedNodes[x + 1][y];
+                openNode(right);
+            }
             // diagonals
             if (x > 0 && y > 0)
-                openNode(loadedNodes[x - 1][y - 1]);
-            if (x < loadedNodes.length - 1 && y > 0)
-                openNode(loadedNodes[x + 1][y - 1]);
-            if (x > 0 && y < loadedNodes[0].length - 1)
-                openNode(loadedNodes[x - 1][y + 1]);
-            if (x < loadedNodes.length - 1 && y < loadedNodes[0].length - 1)
-                openNode(loadedNodes[x + 1][y + 1]);
+                if (!(up.solid || left.solid))
+                    openNode(loadedNodes[x - 1][y - 1]);
+            if (x < loadedNodes.length - 1 && y > 0 && right != null)
+                if (!(up.solid || right.solid))
+                    openNode(loadedNodes[x + 1][y - 1]);
+            if (x > 0 && y < loadedNodes[0].length - 1 && down != null)
+                if (!(down.solid || left.solid))
+                    openNode(loadedNodes[x - 1][y + 1]);
+            if (x < loadedNodes.length - 1 && y < loadedNodes[0].length - 1 && down != null && right != null)
+                if (!(down.solid || right.solid))
+                    openNode(loadedNodes[x + 1][y + 1]);
 
             if (openedNodes.isEmpty()) {
                 path.clear();

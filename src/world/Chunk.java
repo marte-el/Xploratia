@@ -1,12 +1,15 @@
 package world;
 
 import entity.Entity;
+import entity.EntityType;
 import entity.Node;
+import entity.Skeleton;
 import main.GamePanel;
 import main.Registry;
 import tiles.*;
 import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
+import tiles.tags.TileTags;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -39,7 +42,7 @@ public class Chunk implements Serializable {
     public void setDirty() {
         if (!this.dirty) {
             this.dirty = true;
-            world.addChunkTask(this::rebuild);
+            //world.addChunkTask(this::rebuildChunksThread);
         }
     }
 
@@ -65,20 +68,23 @@ public class Chunk implements Serializable {
     public void draw(Graphics2D g2, int camX, int camY) {
         int screenX = chunkX * width * GamePanel.tileSize - camX;
         int screenY = chunkY * height * GamePanel.tileSize - camY;
+        g2.drawImage(buffer, screenX, screenY, null);
 
         if (buffer == null) return;
         // Si el chunk está visible
         if (screenX + buffer.getWidth() < 0 || screenY + buffer.getHeight() < 0 ||
                 screenX > GamePanel.screenWidth || screenY > GamePanel.screenHeight) return;
-
         g2.drawImage(buffer, screenX, screenY, null);
+
     }
+
 
     public void addEntity(Entity e) {
         this.eManager.addEntity(e);
     }
 
     public void rebuild() {
+        updateNodes();
         if (backBuffer == null) {
             backBuffer = new BufferedImage(
                     width * GamePanel.tileSize,
@@ -88,22 +94,27 @@ public class Chunk implements Serializable {
         }
         Graphics2D bg2 = backBuffer.createGraphics();
         if (buffer == null) buffer = new BufferedImage(width * GamePanel.tileSize, height * GamePanel.tileSize, BufferedImage.TYPE_INT_ARGB);
-        updateNodes();
 
         bg2.setComposite(AlphaComposite.Clear);
         bg2.fillRect(0, 0, buffer.getWidth(), buffer.getHeight());
         bg2.setComposite(AlphaComposite.SrcOver);
 
         for (int l = 0; l < layers; l++) {
+            if (l == 1) {
+                bg2.setColor(new Color(40, 40, 40, 45));
+                bg2.fillRect(0, 0, defaultSize*GamePanel.tileSize, defaultSize*GamePanel.tileSize);
+            }
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int id = getTileId(x,y,l);
                     int meta = getBlockMeta(x,y,l);
-                    bg2.drawImage(TileModels.getImage(id, meta), x* GamePanel.tileSize, y* GamePanel.tileSize, null);
+                    BufferedImage img = TileModels.getImage(id, meta);
+                    bg2.drawImage(img, x* GamePanel.tileSize, y* GamePanel.tileSize, null);
 
                 }
             }
         }
+
         bg2.dispose();
 
 
@@ -115,6 +126,7 @@ public class Chunk implements Serializable {
         dirtySave = true;
         dirty = false;
     }
+
 
 
     public int getTileId(int x, int y, int layer) {
@@ -151,6 +163,30 @@ public class Chunk implements Serializable {
         newPalette[palette.length] = tileId;
         palette = newPalette;
         blockData[index] = palette.length - 1;
+        dirtySave = true;
+        if (layer == 1) {
+            updateNodeAt(x + chunkX*defaultSize, y + chunkY*defaultSize);
+        }
+        setDirty();
+    }
+    public void setGenerateTile(int x, int y, int layer, String name) {
+        int index = getIndex(x, y, layer);
+        int tileId = Registry.getTileId(name);
+        for (int i = 0; i < palette.length; i++) {
+            if (palette[i] == tileId) {
+                blockData[index] = i;
+                return;
+            }
+        }
+
+        int[] newPalette = Arrays.copyOf(palette, palette.length + 1);
+        newPalette[palette.length] = tileId;
+        palette = newPalette;
+        blockData[index] = palette.length - 1;
+    }
+    public void setGenerateMeta(int x, int y, int layer, int meta) {
+        int index = getIndex(x, y, layer);
+        blockMeta[index] = meta;
     }
 
     public void setMeta(int x, int y, int layer, int meta) {
@@ -158,6 +194,9 @@ public class Chunk implements Serializable {
         blockMeta[index] = meta;
         setDirty();
         this.dirtySave = true;
+        if (layer == 1) {
+            updateNodeAt(x + chunkX*defaultSize, y + chunkY*defaultSize);
+        }
     }
 
     public int getIndex(int x, int y, int layer) {
@@ -186,7 +225,7 @@ public class Chunk implements Serializable {
                 }
             }
         }
-
+        updateNodes();
     }
 
     public boolean isVisible() {
@@ -213,8 +252,29 @@ public class Chunk implements Serializable {
         }
     }
 
+    public Node getNodeAt(int x, int y) {
+        int localX = x - chunkX * width;
+        int localY = y - chunkY * height;
+        if (localX < 0 || localX >= width || localY < 0 || localY >= height) return null;
+        return node[localY * width + localX];
+    }
+
+    public <T extends Tile> void updateNodeAt(int x, int y) {
+        Node n = getNodeAt(x, y);
+        T tile = gp.world.getTile(n.worldX, n.worldY, 1);
+        int meta = gp.world.getTileMeta(n.worldX, n.worldY, 1);
+        boolean collision = tile.collision;
+        if (tile.dynamic) {
+            collision = !((Boolean) TileModels.getModel(tile).getState(meta).getValue(TileStatesProperties.OPEN));
+        }
+        n.solid = collision;
+    }
+
     public static int getLocalCoordinate(int coordinate) {
         return ((coordinate % 32) + 32) % 32;
+    }
+    public static int getChunkPos(int coordinate) {
+        return Math.floorDiv(coordinate, defaultSize);
     }
 }
 

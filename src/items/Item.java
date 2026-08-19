@@ -1,5 +1,7 @@
 package items;
 
+import items.tags.ItemTag;
+
 public class Item {
 
     public String name;
@@ -24,6 +26,7 @@ public class Item {
     public static class Properties {
         public ItemTypes type;
         public boolean placeable, L0Placeable, L1Placeable;
+        public boolean usable = false;
         public int maxStack = 32;
 
         public Item.Properties placeable() {
@@ -36,6 +39,11 @@ public class Item {
         }
         public Item.Properties L1Placeable() {
             this.L1Placeable = true;
+            return this;
+        }
+
+        public Item.Properties usable() {
+            usable = true;
             return this;
         }
 

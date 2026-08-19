@@ -1,11 +1,11 @@
 package HUD;
 
 import entity.player.Player;
+import items.Item;
 import items.Items;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.Objects;
 
 public class CombinedContainerPanel extends ContainerPanel {
 
@@ -58,11 +58,11 @@ public class CombinedContainerPanel extends ContainerPanel {
             keyH.rightClickPressed = false;
         } else if (keyH.isNumPressed()) {
             exchangeItems();
-            keyH.numbers[keyH.getNumPressed()] = false;
+            keyH.hotbarNumbers[keyH.getNumPressed()] = false;
         }
 
         updatePickedItemIm();
-        if (!Objects.equals(pickedName, nullIt)) {
+        if (!picked.isEmpty()) {
             g2.drawImage(pickedImage, MouseInfo.getPointerInfo().getLocation().x - this.getLocationOnScreen().x - pickedImage.getWidth()/2, MouseInfo.getPointerInfo().getLocation().y - this.getLocationOnScreen().y - pickedImage.getHeight()/2, null);
         }
         if (slotOn != null) {
@@ -81,10 +81,10 @@ public class CombinedContainerPanel extends ContainerPanel {
 
     protected BufferedImage getSlotInfoImage(InventorySlot slot) {
         ItemStack stack = slot.stack;
-        if (stack.item == Items.NULL || stack.amount <= 0) return null;
+        if (stack.isEmpty()) return null;
         Font font = new Font("Arial", Font.BOLD, 20);
         FontMetrics fm = getFontMetrics(font);
-        int width = fm.stringWidth(stack.itemName) + 25;
+        int width = fm.stringWidth(stack.getItemName()) + 25;
         int height = fm.getHeight() + 10;
         BufferedImage image = new BufferedImage(width, height, Transparency.TRANSLUCENT);
         Graphics2D g2 = image.createGraphics();
@@ -94,7 +94,7 @@ public class CombinedContainerPanel extends ContainerPanel {
         g2.drawRoundRect(0, 0, width, height, 10, 10);
         g2.setFont(font);
         g2.setColor(Color.WHITE);
-        g2.drawString(stack.itemName, 15, height - 10);
+        g2.drawString(stack.getItemName(), 15, height - 10);
 
         return image;
     }
@@ -139,6 +139,58 @@ public class CombinedContainerPanel extends ContainerPanel {
             slots2[s].mouseOn = false;
         }
     }
+
+    public void addAllStack() {
+        containerInventory.updateContents(slots);
+        InventorySlot slot;
+        if (isOnSlot()) {
+            slot = getSlotOn();
+        } else return;
+
+        ItemStack stack = slot.stack;
+
+        if (isPlayerSlot()) addItemStackTo(stack, slots, slots2);
+        else addItemStackTo(stack, playerSlots);
+
+        slot.stack.setEmpty();
+
+        player.hotbarPanel.dirty = true;
+
+
+        containerInventory.updateContents(slots);
+        player.hotbarPanel.dirty = true;
+    }
+    public void addItemStackTo(ItemStack stack, InventorySlot[]... inventories) {
+        int amount = stack.getAmount();
+        Item item = stack.getItem();
+        int firstEmpty = -1;
+        InventorySlot[] arrayOfFirstSlot = null;
+        int maxStack = item.maxStack;
+        if (item != Items.NULL) {
+            for (InventorySlot[] slots : inventories) {
+                for (int i = 0; i < slots.length; i++) {
+                    if (slots[i].stack.getItem() == item) {
+                        if (slots[i].stack.getAmount() + amount <= maxStack) {
+                            slots[i].stack.setItem(item);
+                            slots[i].stack.grow(amount);
+                            return;
+                        } else {
+                            amount -= maxStack - slots[i].stack.getAmount();
+                            slots[i].stack.setAmount(maxStack);
+                        }
+                    } else if (slots[i].stack.isEmpty() && firstEmpty == -1) {
+                        firstEmpty = i;
+                        arrayOfFirstSlot = slots;
+                    }
+                }
+            }
+            if (arrayOfFirstSlot == null) return;
+            arrayOfFirstSlot[firstEmpty].stack.setItem(item);
+            arrayOfFirstSlot[firstEmpty].stack.setAmount(amount);
+        }
+
+    }
+
 
     private void loadCoordinates() {
         int x = 10;

@@ -2,7 +2,7 @@ package HUD;
 
 import entity.player.Player;
 import items.Items;
-import items.ItemTypes;
+import items.Weapon;
 import main.GamePanel;
 import main.KeyHandler;
 
@@ -16,7 +16,6 @@ public class HotbarPanel extends JPanel {
     public boolean dirty = true;
     long elapsed = 0;
 
-    double progress = 0;
 
     public HotbarPanel(Player player) {
         this.player = player;
@@ -40,38 +39,33 @@ public class HotbarPanel extends JPanel {
 
     }
 
+    public void startCooldown() {
+        elapsed = 0;
+    }
 
     public void update(KeyHandler keyH) {
-        if (player.swordAttacking) {
-            long duration = 30;
-            elapsed++;
-            progress = Math.min(1.0, (double)elapsed / duration);
-        }
-        if (!player.swordAttacking || player.swordAttackCounting == 0) {
-            progress = 0;
-            elapsed = 0;
-        }
+        elapsed++;
         if (!player.inventoryPanel.open && !player.onChestInv) {
             for (int i = 0; i < slots.length; i++) {
-                if (!slots[i].isSelected() && keyH.numbers[i]) {
+                if (!slots[i].isSelected() && keyH.hotbarNumbers[i]) {
                     unselectAll();
                     slots[i].selected = true;
-                    keyH.numbers[i] = false;
+                    keyH.hotbarNumbers[i] = false;
                     this.repaint();
-                    return;
+                    break;
                 }
             }
         }
+        updateData();
+        updateImages();
         if (dirty) {
-            updateData();
-            updateImages();
             dirty = false;
         }
     }
     public void updateData() {
         for (int i = 0; i < slots.length; i++) {
-            slots[i].itemName = player.inventory.stacks[i + 4].itemName;
-            slots[i].amount = player.inventory.stacks[i + 4].amount;
+            slots[i].itemName = player.inventory.stacks[i + 4].getItemName();
+            slots[i].amount = player.inventory.stacks[i + 4].getAmount();
             if (slots[i].amount == 0) slots[i].itemName = nullIt;
         }
     }
@@ -86,7 +80,7 @@ public class HotbarPanel extends JPanel {
         return selected;
     }
 
-    public ItemStack getSelectedItemStackInv() {
+    public ItemStack getItemInHand() {
         int id = getSelectedSlotInvId();
         return player.inventory.stacks[id];
     }
@@ -112,6 +106,13 @@ public class HotbarPanel extends JPanel {
         }
     }
 
+    public boolean canAttack() {
+        Weapon weapon;
+        if (getItemInHand().getItem().type.isWeapon()) weapon = (Weapon) getItemInHand().getItem();
+        else return false;
+        float duration = weapon.attackCooldownMultiplier * 30;
+        return elapsed >= duration;
+    }
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -157,8 +158,16 @@ public class HotbarPanel extends JPanel {
                 g2.setColor(Color.WHITE);
                 g2.drawString(String.valueOf(slots[i].amount), x1 + 50 - textWidth, 52);
             }
+
             if (Items.getItem(slots[i].itemName) != null) {
-                if (Items.getItem(slots[i].itemName).type == ItemTypes.SWORD && player.swordAttacking) {
+                if (Items.getItem(slots[i].itemName).type.isWeapon()) {
+                    Weapon weapon = Items.getItem(slots[i].itemName);
+                    float duration = weapon.attackCooldownMultiplier * 30;
+                    if (elapsed >= duration) {
+                        x1+=52;
+                        continue;
+                    }
+                    double progress = Math.min(1.0, (double)elapsed / duration);
                     int radius = 20;
 
                     int angle = (int) (progress * 360);

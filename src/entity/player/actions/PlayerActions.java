@@ -1,21 +1,21 @@
 package entity.player.actions;
 
 import HUD.InventorySlot;
-import entity.Entity;
+import entity.LivingEntity;
 import entity.player.Player;
 import items.*;
 import main.CollisionChecker;
 import main.GamePanel;
 import main.KeyHandler;
-import main.Registry;
-import tiles.TileTags;
+import tiles.tags.TileTags;
 import tiles.Tiles;
 import tiles.TilePlaceContext;
 import util.GameImages;
 import world.Chunk;
 import tiles.Tile;
 import world.World;
-import world.wldgen.stucture.StructureCreator;
+import world.wldgen.structure.StructureCreator;
+import world.wldgen.structure.StructurePiece;
 
 import javax.swing.*;
 import java.awt.*;
@@ -30,10 +30,6 @@ public class PlayerActions {
     World world;
     Player player;
 
-    int worldClickX;
-    int worldClickY;
-    Point click;
-    Point livePos;
     double mouseDirectionX, mouseDirectionY;
     double distance;
     public int lastClickTileX;
@@ -43,8 +39,14 @@ public class PlayerActions {
     public int breakingProgress = 0;
     static final int stepsToBreak = 5;
     int breakingTicks = 0;
+    Point worldPos, tilePos;
     Point breakingTileCoordinate = new Point();
     Point selectedCorner1, selectedCorner2 = new Point(0, 0);
+    public double angle;
+    public int useDelayCount = 0;
+    public int breakDelayCount = 0;
+    public static final int USE_DELAY = 20; //0.3 s
+    public static final int CREATIVE_BREAK_DELAY = 20; //0.3 s
 
     public PlayerActions(GamePanel gp, Player player) {
         this.gp = gp;
@@ -55,23 +57,21 @@ public class PlayerActions {
     }
 
     public void loadPositionVariables() {
-        click = keyH.lastClickPosition;
-        livePos = MouseInfo.getPointerInfo().getLocation();
+        if (world == null) this.world = gp.world;
 
-        worldClickX = gp.camX + click.x;
-        worldClickY = gp.camY + click.y;
+        tilePos = getTilePosOnMouse();
+        lastClickTileX = tilePos.x;
+        lastClickTileY = tilePos.y;
 
-        mouseDirectionX = worldClickX - (player.worldX + (double) GamePanel.tileSize /2);
-        mouseDirectionY = worldClickY - (player.worldY + (double) GamePanel.tileSize /2);
+        worldPos = getWorldPosOnMouse();
+        mouseDirectionX = worldPos.x - (player.worldX + (double) GamePanel.tileSize /2);
+        mouseDirectionY = worldPos.y - (player.worldY + (double) GamePanel.tileSize /2);
         distance = Math.sqrt(mouseDirectionX * mouseDirectionX + mouseDirectionY * mouseDirectionY);
 
-        lastClickTileX = Math.floorDiv(worldClickX, GamePanel.tileSize);
-        lastClickTileY = Math.floorDiv(worldClickY, GamePanel.tileSize);
+        chunk = world.getChunkIn(tilePos.x, tilePos.y);
 
-        chunk = world.getChunkIn(lastClickTileX, lastClickTileY);
-
-        lastClickTileL0 = world.getTile(lastClickTileX, lastClickTileY, 0);
-        lastClickTileL1 = world.getTile(lastClickTileX, lastClickTileY, 1);
+        lastClickTileL0 = world.getTile(tilePos.x, tilePos.y, 0);
+        lastClickTileL1 = world.getTile(tilePos.x, tilePos.y, 1);
 
 
     }
@@ -81,51 +81,52 @@ public class PlayerActions {
             breakingTicks = 0;
             breakingProgress = 0;
         }
-        if ((keyH.rightClickPressed && !keyH.leftClickPressed) || (!keyH.rightClickPressed && keyH.leftClickPressed)) return true;
-        else {
-            keyH.rightClickPressed = false;
-            keyH.leftClickPressed = false;
-            return false;
-        }
+        return (keyH.rightClickPressed && !keyH.leftClickPressed) || (!keyH.rightClickPressed && keyH.leftClickPressed);
     }
+
     @SuppressWarnings("unchecked")
     public <I extends Item, T extends Tile> void useAction() {
-        if (keyH.rightClickPressed) {
+        Item selectedItem = player.hotbarPanel.getItemInHand().getItem();
+        if (!keyH.rightClickPressed && useDelayCount > 0) {
+            useDelayCount = 0;
+            if (selectedItem == player.usingItem.getItem()) player.releaseUsing();
+        } else if (keyH.rightClickPressed && selectedItem instanceof UsableItem) {
+            if (useDelayCount == 0) player.use();
+            else if (selectedItem == player.usingItem.getItem()) {
+                player.whileUsing();
+            } else {
+                player.stopUsing();
+            }
+        } else
+            if (keyH.rightClickPressed && useDelayCount % USE_DELAY == 0) {
             TileBreakOnContext ctx = new TileBreakOnContext(player);
             if (ctx.getItemType() == ItemTypes.SPECIAL) {
                 selectedCorner2 = new Point(lastClickTileX, lastClickTileY);
                 return;
             }
+            if (!gp.colChecker.hasLineOfSight(player, lastClickTileX, lastClickTileY) && !player.creative) return;
 
             if (chunk != null && distance <= player.useRadius) {
-                I selectedItem = Registry.getItem(player.hotbarPanel.getSelectedItemStackInv().itemName);
-                System.out.println("yes");
-                TilePlaceContext placeContext = new TilePlaceContext(new Point(worldClickX, worldClickY), player);
+                TilePlaceContext placeContext = new TilePlaceContext(new Point(worldPos.x, worldPos.y), player);
                 InventorySlot slot = player.hotbarPanel.getSelectedSlotInv();
                 if (lastClickTileL1.usable) {
-                    System.out.println("enter");
-                    lastClickTileL1.use(world, lastClickTileX, lastClickTileY, 1);
+                    lastClickTileL1.use(player, lastClickTileX, lastClickTileY, 1);
                 } else if (lastClickTileL0.usable) {
-                    lastClickTileL0.use(world, lastClickTileX, lastClickTileY, 0);
+                    lastClickTileL0.use(player, lastClickTileX, lastClickTileY, 0);
                 } else if (selectedItem instanceof TileItem<?>) {
                     T tile = ((TileItem<T>) selectedItem).tile;
                     if (lastClickTileL1 == Tiles.AIR && lastClickTileL0 != Tiles.AIR && !lastClickTileL0.hasTag(TileTags.REPLACEABLE) && selectedItem.L1Placeable) {
                         if (!CollisionChecker.intersects(player, lastClickTileX * GamePanel.tileSize, lastClickTileY * GamePanel.tileSize)) {
                             player.placeTile(lastClickTileX, lastClickTileY, 1, tile, null, placeContext);
                             if (!player.creative) {
-                                slot.stack.amount--;
-                                if (slot.stack.amount == 0)
-                                    slot.stack.itemName = Items.nullIt;
+                                slot.stack.shrink(1);
                                 player.hotbarPanel.dirty = true;
                             }
                         }
                     } else if (lastClickTileL1 == Tiles.AIR && selectedItem.L0Placeable) {
                         player.placeTile(lastClickTileX, lastClickTileY, 0, tile, null, placeContext);
                         if (!player.creative) {
-                            slot.stack.amount--;
-                            if (slot.stack.amount == 0)
-                                slot.stack.itemName = Items.nullIt;
-
+                            slot.stack.shrink(1);
                             player.hotbarPanel.dirty = true;
                         }
                     }
@@ -134,8 +135,6 @@ public class PlayerActions {
             } else {
                 System.out.println("No chunk loaded in this position.");
             }
-
-            player.keyH.rightClickPressed = false;
         }
     }
 
@@ -146,24 +145,22 @@ public class PlayerActions {
                 StructureCreator.save(StructureCreator.capture(world, selectedCorner1.x, selectedCorner1.y, selectedCorner2.x, selectedCorner2.y, 2), fileName);
             } catch (Exception e) {
                 System.err.println("Could NOT save the selected structure: " + e);
-                e.printStackTrace();
             }
             keyH.mPressed = false;
         }
         if (keyH.cPressed) {
             try {
                 String fileName = JOptionPane.showInputDialog(null, "Insert the file name of the desired structure to place: ", "Structure File Name", JOptionPane.QUESTION_MESSAGE);
-                StructureCreator.load(fileName).place(world, selectedCorner1.x, selectedCorner1.y);
+                StructurePiece piece = StructureCreator.load(fileName);
+                if (piece != null) piece.place(world, selectedCorner1.x, selectedCorner1.y);
             } catch (Exception e) {
                 System.err.println("Could NOT load the selected structure: " + e);
-                e.printStackTrace();
             }
             keyH.cPressed = false;
         }
     }
 
     public void breakAction() {
-
 
         if (lastClickTileX != breakingTileCoordinate.x || lastClickTileY != breakingTileCoordinate.y) {
             breakingTicks = 0;
@@ -179,6 +176,7 @@ public class PlayerActions {
             selectedCorner1 = new Point(lastClickTileX, lastClickTileY);
             return;
         }
+        if (!gp.colChecker.hasLineOfSight(player, lastClickTileX, lastClickTileY) && !player.creative) return;
 
         Tile tile;
         if (lastClickTileL1 != Tiles.AIR && !lastClickTileL1.hasTag(TileTags.FLUID)) {
@@ -189,19 +187,19 @@ public class PlayerActions {
             return;
         }
         if (tile == null) return;
-        if (player.creative) {
+        if (player.creative && breakDelayCount % CREATIVE_BREAK_DELAY == 0) {
             if (lastClickTileL1 != Tiles.AIR) player.breakTile(lastClickTileX, lastClickTileY, 1);
             else if (!lastClickTileL0.hasTag(TileTags.FLUID)) player.breakTile(lastClickTileX, lastClickTileY, 0);
             keyH.leftClickPressed = false;
             return;
         }
 
-        if (!(lastClickTileL0.hasTag(TileTags.FLUID) && lastClickTileL1 == Tiles.AIR)) {
+        if (!(tile.hasTag(TileTags.FLUID) && !(tile.hasTag(TileTags.UNBREAKABLE)) && lastClickTileL1 == Tiles.AIR)) {
             breakingTicks++;
             // hardness 0 - 30 → ticksPerStep between 1 - 6
             float breakingTime = tile.getBreakingTime();
-            if (player.hotbarPanel.getSelectedSlotInv().stack.item.type.isTool()) {
-                Tool tool = (Tool) player.hotbarPanel.getSelectedSlotInv().stack.item;
+            if (player.hotbarPanel.getSelectedSlotInv().stack.getItem().type.isTool()) {
+                Tool tool = (Tool) player.hotbarPanel.getSelectedSlotInv().stack.getItem();
                 if (tool.type == tile.correctTool) breakingTime /= tool.getBreakingBoost();
             }
             float ticksPerStep = Math.max(1, breakingTime / stepsToBreak);
@@ -217,24 +215,23 @@ public class PlayerActions {
                 }
                 breakingTicks = 0;
                 breakingProgress = 0;
-                player.keyH.leftClickPressed = false;
             }
         }
     }
 
     public void attackAction() {
-        if (keyH.leftClickPressed && !player.swordAttacking) {
-            int attackRadius = (int)2.5* GamePanel.tileSize;
+        if (keyH.leftClickPressed && player.hotbarPanel.canAttack()) {
+            int attackRadius = getReachDistance() * GamePanel.tileSize;
             double attackAngle = getReachAngle();
 
             double cosHalfAngle = Math.cos(attackAngle / 2);
             double cosHalfAngleSq = cosHalfAngle * cosHalfAngle;
 
             Chunk[] visibleChunks = world.getVisibleChunks().toArray(new Chunk[0]);
-            player.swordAttacking = true;
+            player.hotbarPanel.startCooldown();
             for (Chunk chunk : visibleChunks) {
-                List<Entity> entitiesCopy = new ArrayList<>(chunk.eManager.entities);
-                for (Entity e : entitiesCopy) {
+                List<LivingEntity> entitiesCopy = new ArrayList<>(chunk.eManager.getLivingEntities());
+                for (LivingEntity e : entitiesCopy) {
 
                     double distX = e.worldX - player.worldX;
                     double distY = e.worldY - player.worldY;
@@ -245,7 +242,7 @@ public class PlayerActions {
 
                     double dot = mouseDirectionX * distX + mouseDirectionY * distY;
 
-                    if (dot * dot >= distSq * cosHalfAngleSq && dot > 0 && gp.colChecker.hasLineOfSight(player, e)) {
+                    if (dot * dot >= distSq * cosHalfAngleSq && dot > 0 && (gp.colChecker.hasLineOfSight(player, e) || player.creative)) {
                         e.damageEntity(player, 2);
                     }
                 }
@@ -260,53 +257,53 @@ public class PlayerActions {
             attackAction();
         } else breakAction();
     }
-
     public double getAngle() {
-        double worldClickX = gp.camX + MouseInfo.getPointerInfo().getLocation().x - gp.getLocationOnScreen().x;
-        double worldClickY = gp.camY + MouseInfo.getPointerInfo().getLocation().y - gp.getLocationOnScreen().y;
+        return angle;
+    }
 
-        mouseDirectionX = worldClickX - (player.worldX + (double) GamePanel.tileSize /2);
-        mouseDirectionY = worldClickY - (player.worldY + (double) GamePanel.tileSize /2);
+    public double setAngle() {
+        Point mouse = MouseInfo.getPointerInfo().getLocation();
+        Point panel = gp.getLocationOnScreen();
 
-        double angle = Math.atan(Math.abs(mouseDirectionY/mouseDirectionX));
-        int cos = (int) Math.signum(mouseDirectionX);
-        int sin = (int) Math.signum(-mouseDirectionY);
-        if (cos == 1) {
-            if (sin == 1) {
-                return angle;
-            } else if (sin == -1) {
-                return -angle;
-            } else return 0;
-        } else if (cos == -1) {
-            if (sin == 1) {
-                return Math.toRadians(180) - angle;
-            } else if (sin == -1) {
-                return Math.toRadians(180) + angle;
-            } else return Math.toRadians(180);
-        } else {
-            if (sin == 1) {
-                return Math.toRadians(90);
-            } else if (sin == -1) {
-                return Math.toRadians(270);
-            } else return 0;
-        }
+        double mouseX = (mouse.x - panel.x) / GamePanel.scaleX;
+        double mouseY = (mouse.y - panel.y) / GamePanel.scaleY;
 
+        double worldMouseX = gp.camX + mouseX;
+        double worldMouseY = gp.camY + mouseY;
+
+        double centerX = player.worldX + GamePanel.tileSize / 2.0;
+        double centerY = player.worldY + GamePanel.tileSize / 2.0;
+        double newAngle = Math.atan2(centerY - worldMouseY, worldMouseX - centerX);
+        angle = newAngle;
+        return newAngle;
     }
 
     public void draw(int camX, int camY, Graphics2D g2) {
+        Point pos = getTilePosOnMouse();
+        int screenX = pos.x * GamePanel.tileSize - camX;
+        int screenY = pos.y * GamePanel.tileSize - camY;
         if (player.playerAct.breakingProgress > 0) {
-            int screenX = player.playerAct.lastClickTileX * GamePanel.tileSize - camX;
-            int screenY = player.playerAct.lastClickTileY * GamePanel.tileSize - camY;
 
             BufferedImage img = GameImages.getBreakingImage(player.playerAct.breakingProgress - 1);
             g2.drawImage(img, screenX, screenY, GamePanel.tileSize, GamePanel.tileSize, null);
         }
+        g2.setColor(Color.BLACK);
+        g2.drawRect(screenX, screenY, GamePanel.tileSize, GamePanel.tileSize);
+    }
+    public void drawDebug(Graphics2D g2, int camX, int camY) {
+        g2.setColor(Color.RED);
+        g2.setStroke(new BasicStroke(2));
+        int reachDist = getReachDistance();
+        if (reachDist == 0) reachDist = 2;
+        double reachAngle = getReachAngle();
+        g2.drawArc(player.worldX + (GamePanel.tileSize/2) - reachDist*GamePanel.tileSize - camX, player.worldY + (GamePanel.tileSize/2) - reachDist*GamePanel.tileSize - camY, reachDist*2*GamePanel.tileSize, reachDist*2*GamePanel.tileSize, (int) Math.toDegrees(setAngle() - reachAngle/2), (int) Math.toDegrees(reachAngle));
+        g2.drawLine(GamePanel.screenWidth/2, GamePanel.screenHeight /2, player.worldX + (GamePanel.tileSize/2) - camX + (int) (reachDist*GamePanel.tileSize* Math.cos((getAngle() + reachAngle/2))), player.worldY + (GamePanel.tileSize/2) - camY - (int) (reachDist*GamePanel.tileSize* Math.sin((getAngle() + reachAngle/2))));
+        g2.drawLine(GamePanel.screenWidth/2, GamePanel.screenHeight /2, player.worldX + (GamePanel.tileSize/2) - camX + (int) (reachDist*GamePanel.tileSize* Math.cos((getAngle() - reachAngle/2))), player.worldY + (GamePanel.tileSize/2) - camY - (int) (reachDist*GamePanel.tileSize* Math.sin((getAngle() - reachAngle/2))));
     }
 
     public <I extends Item> double getReachAngle() {
         I item = Items.getItem(player.hotbarPanel.getSelectedSlot().itemName);
         if (item.type == null) {
-            System.out.println(item.name);
             return 0;
         }
         if (item.type.isWeapon()) {
@@ -314,5 +311,62 @@ public class PlayerActions {
             return Math.toRadians(weapon.reachAngle);
         }
         return 0;
+    }
+    public <I extends Item> int getReachDistance() {
+        I item = Items.getItem(player.hotbarPanel.getSelectedSlot().itemName);
+        if (item.type == null) {
+            return 0;
+        }
+        if (item.type.isWeapon()) {
+            Weapon weapon = (Weapon) item;
+            return weapon.reachDistance;
+        }
+        return 0;
+    }
+
+    public Point getTilePosOnMouse() {
+        int rawX = MouseInfo.getPointerInfo().getLocation().x;
+        int rawY = MouseInfo.getPointerInfo().getLocation().y;
+
+        int inGamePanelX = rawX - gp.getLocationOnScreen().x;
+        int inGamePanelY = rawY - gp.getLocationOnScreen().y;
+
+        int logicalX = (int) (inGamePanelX / GamePanel.scaleX);
+        int logicalY = (int) (inGamePanelY / GamePanel.scaleY);
+
+        int worldX = logicalX + gp.camX;
+        int worldY = logicalY + gp.camY;
+
+        int tileX = Math.floorDiv(worldX, GamePanel.tileSize);
+        int tileY = Math.floorDiv(worldY, GamePanel.tileSize);
+
+        return new Point(tileX, tileY);
+    }
+    public Point getWorldPosOnMouse() {
+        int rawX = MouseInfo.getPointerInfo().getLocation().x;
+        int rawY = MouseInfo.getPointerInfo().getLocation().y;
+
+        int inGamePanelX = rawX - gp.getLocationOnScreen().x;
+        int inGamePanelY = rawY - gp.getLocationOnScreen().y;
+
+        int logicalX = (int) (inGamePanelX / GamePanel.scaleX);
+        int logicalY = (int) (inGamePanelY / GamePanel.scaleY);
+
+        int worldX = logicalX + gp.camX;
+        int worldY = logicalY + gp.camY;
+
+        return new Point(worldX, worldY);
+    }
+
+    public void update() {
+        performSpecialActions();
+        loadPositionVariables();
+        useAction();
+        breakAttackAct();
+
+        if (keyH.leftClickPressed) breakDelayCount++;
+        else breakDelayCount = 0;
+        if (keyH.rightClickPressed) useDelayCount++;
+        else useDelayCount = 0;
     }
 }
