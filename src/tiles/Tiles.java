@@ -33,7 +33,7 @@ public class Tiles {
     public static Tile RED_BRICKS;
 
     public static OneMobSpawnerTile ONE_MOB_SPAWNER;
-    public
+    public static PortalTile PORTAL;
 
     public static void init() {
         AIR = register(0, "air", new Air(TileBehavior.Properties.of()
@@ -125,6 +125,7 @@ public class Tiles {
                 .requiresCorrectToolForDrops()
                 .correctTool(ItemTypes.PICKAXE)));
         ONE_MOB_SPAWNER = register(21, "one_mob_spawner", new OneMobSpawnerTile());
+        PORTAL = register(22, "portal", new PortalTile());
     }
 
     public static <T extends Tile> T getTile(String id) {
