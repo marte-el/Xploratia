@@ -10,7 +10,7 @@ public class BowItem extends Item implements UsableItem {
     public static final int MAX_SPEED = 25;
 
     public BowItem() {
-        super("bow", new Properties().usable().setType(ItemTypes.BOW));
+        super("bow", new Properties().usable().setType(ItemTypes.BOW).setMaxStack(1));
     }
 
     @Override

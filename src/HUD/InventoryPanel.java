@@ -40,7 +40,7 @@ public class InventoryPanel extends JPanel {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
                 int w = 300;
-                int h = 150;
+                int h = 225;
                 g2.setFont(new Font("Arial", Font.BOLD, 18));
                 setSize(w, h);
                 FontMetrics fm = g2.getFontMetrics();
@@ -51,6 +51,9 @@ public class InventoryPanel extends JPanel {
                 int y2 = 50/2 + fm.getHeight()/2 + 55;
                 g2.drawImage(GameImages.right_click, w - 50, 55, 50, 50, null);
                 g2.drawString("Split/Leave Single", w - 55 - fm.stringWidth("Split/Leave Single"), y2);
+                int y3 = 50/2 + fm.getHeight()/2 + 110;
+                g2.drawImage(GameImages.q_letter, w - 50, 110, 50, 50, null);
+                g2.drawString("Drop Stack", w - 55 - fm.stringWidth("Drop Stack"), y3);
 
             }
         };
@@ -92,7 +95,6 @@ public class InventoryPanel extends JPanel {
         this.setVisible(false);
         keyHints.setVisible(false);
         player.craftingPanel.close();
-        player.createModel();
         open = false;
     }
 
@@ -125,8 +127,13 @@ public class InventoryPanel extends JPanel {
         } else if (keyH.isNumPressed()) {
             exchangeItems();
             keyH.hotbarNumbers[keyH.getNumPressed()] = false;
+        } else if (keyH.dropPressed) {
+            dropItem();
+            keyH.dropPressed = false;
         }
 
+        player.createModel();
+        g2.drawImage(player.down1, 232, 10, 128, 128, null);
 
         updatePickedItemIm();
         if (!picked.isEmpty()) {
@@ -145,6 +152,18 @@ public class InventoryPanel extends JPanel {
 
         }
         keyHints.repaint();
+    }
+
+    public void dropItem() {
+        update();
+        InventorySlot slot;
+        if (isOnSlot()) {
+            slot = slots[getIdSlotOn()];
+        } else return;
+        inv.dropItemStack(slot.stack);
+
+        player.hotbarPanel.dirty = true;
+        update();
     }
 
     public void rightPickItem() {

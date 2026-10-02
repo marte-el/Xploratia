@@ -20,6 +20,17 @@ public class Recipes {
     public static CraftingRecipe WOODEN_KNIFE;
     public static CraftingRecipe STONE_KNIFE;
     public static CraftingRecipe CHEST;
+    public static CraftingRecipe ARROW;
+    public static CraftingRecipe BOW;
+    public static CraftingRecipe IRON_SWORD;
+    public static CraftingRecipe IRON_PICKAXE;
+    public static CraftingRecipe IRON_AXE;
+    public static CraftingRecipe IRON_KNIFE;
+    public static CraftingRecipe SCISSORS;
+    public static CraftingRecipe HELMET;
+    public static CraftingRecipe CHESTPLATE;
+    public static CraftingRecipe PANTS;
+    public static CraftingRecipe BOOTS;
 
     public static void init() {
         OAK_PLANKS = register(Items.OAK_PLANKS);
@@ -39,11 +50,23 @@ public class Recipes {
         STONE_KNIFE = register(Items.STONE_KNIFE);
         CHEST = register(Items.CHEST);
 
+        ARROW = register(Items.ARROW);
+        BOW = register(Items.BOW);
+        HELMET = register(Items.HELMET);
+        CHESTPLATE = register(Items.CHESTPLATE);
+        PANTS = register(Items.PANTS);
+        BOOTS = register(Items.BOOTS);
+        IRON_SWORD = register(Items.IRON_SWORD);
+        IRON_PICKAXE = register(Items.IRON_PICKAXE);
+        IRON_AXE = register(Items.IRON_AXE);
+        IRON_KNIFE = register(Items.IRON_KNIFE);
+        SCISSORS = register(Items.SCISSORS);
+
     }
 
 
     public static CraftingRecipe register(Item recipeItem) {
-        System.out.println("registered " + recipeItem.name);
+        //System.out.println("registered " + recipeItem.name);
         return Registry.registerCraftingRecipe(recipeItem);
     }
 

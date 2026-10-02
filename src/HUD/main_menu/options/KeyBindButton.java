@@ -40,7 +40,6 @@ public class KeyBindButton extends Button {
         g2.setStroke(new BasicStroke(3));
         if (selected) g2.setColor(Color.WHITE);
         else g2.setColor(Color.LIGHT_GRAY);
-        System.out.println(relativeRectPos);
         g2.drawRect(relativeRectPos.x+3, relativeRectPos.y + 3, rect.width, rect.height);
         g2.setColor(Color.LIGHT_GRAY);
         g2.fillRect(relativeRectPos.x, relativeRectPos.y, rect.width, rect.height);

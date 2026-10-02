@@ -1,0 +1,21 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "stick",
+          "amount": 1
+        },
+        {
+          "item": "stone",
+          "amount": 1
+        },
+        {
+          "item": "plant_fiber",
+          "amount": 2
+        }
+      ],
+      "result_amount": 4
+    }
+  ]
+}

@@ -5,12 +5,13 @@ import tiles.tile_entities.TileEntity;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 public class TileEntityManager {
 
     public Chunk chunk;
-    public List<TileEntity> tileEntities = new ArrayList<>();
+    public List<TileEntity> tileEntities = new CopyOnWriteArrayList<>();
 
     public TileEntityManager(Chunk chunk) {
         this.chunk = chunk;

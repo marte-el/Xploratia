@@ -59,6 +59,17 @@ public class Items {
     public static TileItem<Tile> COBWEB = registerSimpleTileItem(37, Tiles.COBWEB, new Item.Properties().setMaxStack(8));
     public static Item SCISSORS = registerTool(38, "scissors", ItemTypes.SCISSOR, ToolAndWeaponsLevels.IRON, 15f);
 
+    public static TileItem<LimitedSpawnerTile> LIMITED_SPAWNER = registerTileItem(39, Tiles.LIMITED_SPAWNER, new Item.Properties().setMaxStack(1));
+    public static Item IRON_INGOT = registerItem(40, new Item("iron_ingot", new Item.Properties().setMaxStack(32).setType(ItemTypes.ITEM)));
+
+    public static TileItem<Tile> RED_BRICKS = registerSimpleTileItem(41, Tiles.RED_BRICKS);
+    public static TileItem<OneMobSpawnerTile> ONE_MOB_SPAWNER = registerTileItem(42, Tiles.ONE_MOB_SPAWNER, new Item.Properties().setMaxStack(1));
+
+    public static Item BONE = registerItem(43, new Item("bone", new Item.Properties().setMaxStack(16).setType(ItemTypes.ITEM)));
+    public static Item SKELETON_KING_SKULL = registerItem(44, new Item("skeleton_king_skull", new Item.Properties().setMaxStack(1).setType(ItemTypes.ITEM)));
+
+    public static PortalItem PORTAL = registerItem(45, new PortalItem());
+
     public static <I extends Item> I registerItem(int id, I item) {
         return Registry.registerItem(id, item.name, item);
     }

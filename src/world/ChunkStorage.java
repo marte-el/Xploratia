@@ -18,6 +18,9 @@ public class ChunkStorage {
         try {
             tmp = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
             tmp.setAutoCommit(false);
+            try (Statement s = tmp.createStatement()) {
+                s.execute("PRAGMA busy_timeout = 5000"); // máximo 5s esperando un lock
+            }
         } catch (SQLException e) {
             System.err.println("Connection error: " + e.getMessage());
             e.printStackTrace();
@@ -80,6 +83,7 @@ public class ChunkStorage {
     // --- Load ---
 
     public Chunk loadChunk(int x, int y, GamePanel gp) {
+        System.out.println("loading");
         try (PreparedStatement stmt = conn.prepareStatement(
                 "SELECT data FROM chunks WHERE x = ? AND y = ?")) {
             stmt.setInt(1, x);
@@ -163,6 +167,7 @@ public class ChunkStorage {
                 if (e != null) {
                     e.load(dis);
                     chunk.eManager.addEntity(e);
+                    e.kill();
                 }
             }
 
@@ -176,6 +181,8 @@ public class ChunkStorage {
             case "chest" -> new ChestTileEntity(0, 0, 0, world); // temporal, overwrite in load()
             case "spawner" -> new SpawnerTileEntity(0, 0, 0, EntityType.ZOMBIE, world, -1);
             case "grave" -> new GraveTileEntity(0, 0, 0, world.getPlayer());
+            case "limited_spawner" -> new LimitedSpawnerTileEntity(0, 0, 0, -1, EntityType.ZOMBIE, world, -1, 0);
+            case "one_mob_spawner" -> new OneMobSpawnerTileEntity(0, 0, 0, world);
             default -> throw new IllegalArgumentException("Unknown TileEntity type: " + type);
         };
     }

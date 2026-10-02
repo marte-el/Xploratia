@@ -1,4 +1,4 @@
-package util.loot_tables;
+package util.loot_tables.tiles;
 
 import main.Registry;
 import tiles.*;
@@ -20,6 +20,7 @@ public class TileDropTables {
     public static final TileDropTable<Tile> BIRCH_PLANKS = registerItSelf(Tiles.BIRCH_PLANKS);
     public static final TileDropTable<Tile> STRUCTURE_VOID = registerNothing(Tiles.STRUCTURE_VOID);
     public static final TileDropTable<BedTile> BED = registerItSelf(Tiles.BED);
+    public static final TileDropTable<Tile> RED_BRICKS = register(Tiles.RED_BRICKS);
 
     private static <T extends Tile> TileDropTable<T> register(T tile) {
         TileDropTable<T> dropTable = new TileDropTable<>(tile, Registry.getTileName(tile));

@@ -9,6 +9,9 @@ public class Math2 {
     public static Point getTilePos(int worldX, int worldY) {
         return new Point(Math.floorDiv(worldX, GamePanel.tileSize), Math.floorDiv(worldY, GamePanel.tileSize));
     }
+    public static Point getWorldPos(int tileX, int tileY) {
+        return new Point(tileX * GamePanel.tileSize, tileY * GamePanel.tileSize);
+    }
 
     public static int getTileBased(int value) {
         return Math.floorDiv(value, GamePanel.tileSize);

@@ -1,4 +1,4 @@
-package util.loot_tables;
+package util.loot_tables.chests;
 
 import HUD.ItemStack;
 import com.google.gson.JsonElement;

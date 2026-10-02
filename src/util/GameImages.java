@@ -1,6 +1,10 @@
 package util;
 
+import main.GamePanel;
+import tiles.Tiles;
+import tiles.states.TileStateContext;
 import tiles.states.models.TileModel;
+import tiles.states.models.TileModels;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -17,6 +21,7 @@ public class GameImages {
 
     public static BufferedImage left_click = setup("left_click", 50);
     public static BufferedImage right_click = setup("right_click", 50);
+    public static BufferedImage q_letter = setup("q_letter", 50);
 
     public static BufferedImage craftingButton = setup("craft_button", 70);
     public static BufferedImage disabledCraftingButton = translucentSetup("craft_button");
@@ -24,6 +29,17 @@ public class GameImages {
 
     public static BufferedImage arrow_left = setup("arrow_left", 30);
     public static BufferedImage arrow_right = setup("arrow_right", 30);
+
+    public static BufferedImage world_background = setStone();
+    private static BufferedImage setStone() {
+        BufferedImage raw = TileModels.STONE.getImage(new TileStateContext(Tiles.STONE));
+        BufferedImage result = new BufferedImage(GamePanel.tileSize, GamePanel.tileSize, Transparency.TRANSLUCENT);
+        Graphics2D g2 = result.createGraphics();
+        g2.drawImage(raw, 0, 0, GamePanel.tileSize, GamePanel.tileSize, null);
+        g2.setColor(new Color(0, 0, 0, 180));
+        g2.fillRect(0, 0, GamePanel.tileSize, GamePanel.tileSize);
+        return result;
+    }
 
 
     private static BufferedImage breakingSetup(int type) {

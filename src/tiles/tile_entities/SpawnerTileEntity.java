@@ -22,11 +22,17 @@ public class SpawnerTileEntity extends TileEntity {
     public EntityType mob;
     public Hitbox spawnArea = new Hitbox();
     public int spawnAreaRadius;
+    public boolean toRemove = false;
 
     public SpawnerTileEntity(int posX, int posY, int layer, EntityType entityType, World world) {
         super(posX, posY, layer, world);
         String mobName = JOptionPane.showInputDialog(null, "Insert the name of the mob to spawn: ", "Spawner", JOptionPane.QUESTION_MESSAGE);
-        int radius = Integer.parseInt(JOptionPane.showInputDialog(null, "Insert the radius of the spawner: ", "Spawner", JOptionPane.QUESTION_MESSAGE));
+        String radiusStr = JOptionPane.showInputDialog(null, "Insert the radius of the spawner: ", "Spawner", JOptionPane.QUESTION_MESSAGE);
+        if (radiusStr == null | mobName == null) {
+            world.removeTile(posX, posY, layer);
+            toRemove = true;
+        }
+        int radius = Integer.parseInt(radiusStr);
         if (entityType == null) this.mob = EntityType.getEntityType(mobName);
         else this.mob = entityType;
         if (radius == -1) {

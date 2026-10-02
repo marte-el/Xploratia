@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "tool": "default",
+      "level": 0,
+      "drops": [
+        {
+          "item": "NanO",
+          "count": {"min": 0, "max": 0}
+        }
+        ]
+    },
+    {
+      "tool": "pickaxe",
+      "level": 2,
+      "drops": [
+        {
+          "item": "red_bricks",
+          "count": {"min": 1, "max": 1}
+        }
+      ]
+    }
+  ]
+}

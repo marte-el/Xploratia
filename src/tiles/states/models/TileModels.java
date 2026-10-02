@@ -38,7 +38,9 @@ public class TileModels {
     public static TileModel<BedTile> BED = create(Tiles.BED, "bed");
     public static SimpleTileModel GRAVE = createSimple(Tiles.GRAVE, "grave");
     public static SimpleTileModel COBWEB = createSimple(Tiles.COBWEB, "cobweb");
-
+    public static TileModel<LimitedSpawnerTile> LIMITED_SPAWNER = create(Tiles.LIMITED_SPAWNER, "spawner");
+    public static SimpleTileModel RED_BRICKS = createSimple(Tiles.RED_BRICKS, "red_bricks");
+    public static TileModel<OneMobSpawnerTile> ONE_MOB_SPAWNER = create(Tiles.ONE_MOB_SPAWNER, "spawner");
 
     private static <T extends Tile> TileModel<T> create(T tile, String name) {
         TileModel<T> tm = new TileModel<>(tile, name);

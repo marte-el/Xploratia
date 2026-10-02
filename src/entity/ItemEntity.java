@@ -14,6 +14,8 @@ public class ItemEntity extends Entity {
 
     ItemStack stack;
     BufferedImage image;
+    int cooldown = 0;
+    public double vx = 0, vy = 0;
 
     public ItemEntity(World world, ItemStack stack) {
         super(world, "item_entity");
@@ -35,14 +37,41 @@ public class ItemEntity extends Entity {
 
     @Override
     public void update() {
-        if (CollisionChecker.intersects(world.getPlayer(), this)) {
+        if (cooldown > 0) cooldown--;
+        if (vx != 0) {
+            vx -= Math.signum(vx)/10;
+        }
+        if (vy != 0) {
+            vy -= Math.signum(vy)/10;
+        }
+        if (vx < 1 && vx > -1 && vy < 1 && vy > -1) {
+            vx = 0;
+            vy = 0;
+        }
+        world.getGp().colChecker.moveItemWithCol(this);
+        if (CollisionChecker.intersects(world.getPlayer(), this) && cooldown == 0) {
             pickUp(world.getPlayer());
         }
     }
 
+    public void setCooldown(int cooldown) {
+        this.cooldown = cooldown;
+    }
+
+    public int getCooldown() {
+        return cooldown;
+    }
+
+    public void setVelocity(double vx, double vy) {
+        this.vx = vx;
+        this.vy = vy;
+    }
+
     public void pickUp(Player player) {
-        player.give(stack);
-        this.kill();
+        if (player.inventory.canFitStack(stack)) {
+            player.give(stack);
+            this.kill();
+        }
     }
 
     @Override

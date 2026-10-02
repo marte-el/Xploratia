@@ -8,7 +8,7 @@ import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
 import tiles.states.property_enums.ChestType;
 import tiles.states.property_enums.FacingDir;
-import util.loot_tables.ChestLootTableTypes;
+import util.loot_tables.chests.ChestLootTableTypes;
 import world.World;
 
 import javax.swing.*;

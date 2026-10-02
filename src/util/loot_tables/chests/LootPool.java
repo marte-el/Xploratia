@@ -1,4 +1,4 @@
-package util.loot_tables;
+package util.loot_tables.chests;
 
 
 import java.util.List;

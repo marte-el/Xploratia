@@ -31,8 +31,8 @@ public class ContainerInventory {
 
     public void addItemStack(String nameId, int amount) {
         ItemStack firstEmpty = null;
-        int maxStack = Items.getItem(nameId).maxStack;
-        if (!Objects.equals(nameId, nullIt)) {
+        if (!Objects.equals(nameId, nullIt) && Items.getItem(nameId) != null) {
+            int maxStack = Items.getItem(nameId).maxStack;
             ItemStack[] copy = Arrays.stream(stacks).toArray(ItemStack[]::new);
             for (ItemStack stack : copy) {
                 if (Objects.equals(stack.getItemName(), nameId)) {

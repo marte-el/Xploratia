@@ -1,0 +1,17 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "iron_ingot",
+          "amount": 10
+        },
+        {
+          "item": "plant_fiber",
+          "amount": 4
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

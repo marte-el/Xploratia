@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public enum ConnectionType {
-    F_3WIDE(Fortress.class);
+    F_3WIDE(Fortress.class),
+    RF_3WIDE(RedFortress.class),
+    RF_2WIDE(RedFortress.class);
     final Class<? extends CompoundStructure> structure;
 
     ConnectionType(Class<? extends CompoundStructure> structure) {

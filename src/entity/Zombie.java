@@ -55,7 +55,7 @@ public class Zombie extends LivingEntity {
 
         setAngle(Math.atan2(dy, dx));
 
-        if (isOnWater()) {
+        if (isOnWater() || isOnCobweb()) {
             normalSpeed = (int) ((double) defaultSpeed * 0.5);
         } else normalSpeed = defaultSpeed;
 

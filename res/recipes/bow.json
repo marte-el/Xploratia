@@ -1,0 +1,21 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "stick",
+          "amount": 4
+        },
+        {
+          "item": "cobweb",
+          "amount": 1
+        },
+        {
+          "item": "rope",
+          "amount": 2
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

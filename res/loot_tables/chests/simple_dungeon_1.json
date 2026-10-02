@@ -7,6 +7,7 @@
         {"item_name": "#logs", "weight": 5, "max": 8, "min": 4},
         {"item_name": "stick", "weight": 8, "max": 20, "min": 10},
         {"item_name": "plant_fiber", "weight": 4, "max": 10, "min": 6},
+        {"item_name": "iron_ingot", "weight": 1, "max": 2, "min": 1},
         {"item_name": "NanO", "weight": 4, "max": 0, "min": 0}
       ]
     },

@@ -1,4 +1,4 @@
-package util.loot_tables;
+package util.loot_tables.chests;
 
 import java.util.Objects;
 
@@ -7,7 +7,10 @@ public enum ChestLootTableTypes {
     SIMPLE_DUNGEON_2("simple_dungeon_2"),
     SIMPLE_DUNGEON_3("simple_dungeon_3"),
     SHACK_1("shack_1"),
-    SHACK_2("shack_2");
+    SHACK_2("shack_2"),
+    RED_FORTRESS_1("red_fortress_1"),
+    RED_FORTRESS_2("red_fortress_2"),
+    RED_FORTRESS_FINAL_ROOM("red_fortress_final_room");
 
     public final String name;
     public final int id;

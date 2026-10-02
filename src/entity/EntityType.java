@@ -6,7 +6,8 @@ import world.World;
 public enum EntityType {
     ZOMBIE("zombie"),
     ITEM("item"),
-    SKELETON("skeleton");
+    SKELETON("skeleton"),
+    SKELETON_KING("skeleton_king");
 
     public final String name;
     EntityType(String name) {
@@ -18,6 +19,7 @@ public enum EntityType {
             case "zombie" -> new Zombie(world);
             case "item" -> new ItemEntity(world, new ItemStack());
             case "skeleton" -> new Skeleton(world);
+            case "skeleton_king" -> new SkeletonKing(world);
             default -> null;
         };
     }
@@ -26,6 +28,8 @@ public enum EntityType {
         return switch (type) {
             case ZOMBIE -> 0;
             case ITEM -> 1;
+            case SKELETON -> 2;
+            case SKELETON_KING -> 3;
             default -> -1;
         };
     }
@@ -34,6 +38,8 @@ public enum EntityType {
         return switch (id) {
             case 0 -> ZOMBIE;
             case 1 -> ITEM;
+            case 2 -> SKELETON;
+            case 3 -> SKELETON_KING;
             default -> null;
         };
     }
@@ -42,6 +48,8 @@ public enum EntityType {
         return switch (name) {
             case "zombie" -> ZOMBIE;
             case "item" -> ITEM;
+            case "skeleton" -> SKELETON;
+            case "skeleton_king" -> SKELETON_KING;
             default -> null;
         };
     }

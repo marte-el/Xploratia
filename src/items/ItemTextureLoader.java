@@ -65,6 +65,16 @@ public class ItemTextureLoader {
     public static BufferedImage COBWEB = loadTile(Items.COBWEB);
     public static BufferedImage SCISSORS = load(Items.SCISSORS);
 
+    public static BufferedImage LIMITED_SPAWNER = loadSimCube(Items.LIMITED_SPAWNER, Items.SPAWNER);
+
+    public static BufferedImage IRON_INGOT = load(Items.IRON_INGOT);
+
+    public static BufferedImage RED_BRICKS = loadSimCube(Items.RED_BRICKS);
+    public static BufferedImage ONE_MOB_SPAWNER = loadSimCube(Items.ONE_MOB_SPAWNER, Items.SPAWNER);
+
+    public static BufferedImage BONES = load(Items.BONE);
+    public static BufferedImage PORTAL = load(Items.PORTAL);
+
     private static <I extends Item> BufferedImage load(I item) {
         BufferedImage im = null;
         if (item == Items.NULL || item.name == null) {
@@ -121,6 +131,12 @@ public class ItemTextureLoader {
 
     private static <I extends Item> BufferedImage loadSimCube(I item) {
         BufferedImage im = CubeIsoRenderer.renderSimCube(256, "/tiles/" + item.name + ".png");
+        textures.put(item, im);
+        return im;
+    }
+
+    private static <I extends Item> BufferedImage loadSimCube(I item, I textureFromItem) {
+        BufferedImage im = CubeIsoRenderer.renderSimCube(256, "/tiles/" + textureFromItem.name + ".png");
         textures.put(item, im);
         return im;
     }

@@ -4,10 +4,22 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 
 public class CubeIsoRenderer {
 
+
+    public static void main(String[] args) throws IOException {
+        BufferedImage raw = loadResourceImage("/tiles/bricks.png");
+
+        BufferedImage result = new BufferedImage(256, 256, Transparency.TRANSLUCENT);
+        result.createGraphics().drawImage(raw, 0, 0, 256, 256, null);
+
+
+        ImageIO.write(renderSimCube(256, "/tiles/bricks.png"), "png", new File("tdr_bricks_2.png"));
+    }
 
     public static BufferedImage renderTopBottomCube(int size, String imagePathTop, String imagePathSide) {
         return renderCube(size, imagePathTop, imagePathSide, imagePathSide);
@@ -41,9 +53,13 @@ public class CubeIsoRenderer {
         int[] rightX = {cx, cx + faceW, cx + faceW, cx};
         int[] rightY = {cy, cy - faceH/2, cy + faceH/2, cy + faceH};
 
-        drawImageAsParallelogram(g, topImg, topX, topY);
-        drawImageAsParallelogram(g, leftImg, leftX, leftY);
-        drawImageAsParallelogram(g, rightImg, rightX, rightY);
+        int[][] topD = dilate(topX, topY, cx, cy, 0.8);
+        int[][] leftD = dilate(leftX, leftY, cx, cy, 0.8);
+        int[][] rightD = dilate(rightX, rightY, cx, cy, 0.8);
+
+        drawImageAsParallelogram(g, topImg, topD[0], topD[1]);
+        drawImageAsParallelogram(g, leftImg, leftD[0], leftD[1]);
+        drawImageAsParallelogram(g, rightImg, rightD[0], rightD[1]);
 
         g.dispose();
         return img;
@@ -61,6 +77,19 @@ public class CubeIsoRenderer {
             System.out.println("Can't find image: " + resourcePath);
         }
         return null;
+    }
+    private static int[][] dilate(int[] px, int[] py, int cx, int cy, double amount) {
+        int[] nx = new int[4];
+        int[] ny = new int[4];
+        for (int i = 0; i < 4; i++) {
+            double dx = px[i] - cx;
+            double dy = py[i] - cy;
+            double len = Math.sqrt(dx*dx + dy*dy);
+            if (len == 0) { nx[i] = px[i]; ny[i] = py[i]; continue; }
+            nx[i] = (int) Math.round(px[i] + dx / len * amount);
+            ny[i] = (int) Math.round(py[i] + dy / len * amount);
+        }
+        return new int[][]{nx, ny};
     }
 
     @SuppressWarnings("UnnecessaryLocalVariable")

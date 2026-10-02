@@ -101,10 +101,9 @@ public class EntityManager {
     }
 
     public void spawn(EntityType eType, int worldX, int worldY) {
-        Entity e;
-        if (eType == EntityType.ZOMBIE) {
-            e = new Zombie(chunk.world);
-        } else return;
+        System.out.println("spawn: " + eType.name);
+        Entity e = EntityType.getEntity(eType.name, world);
+        if (e == null) return;
         e.worldX = worldX;
         e.worldY = worldY;
         entities.add(e);
@@ -118,6 +117,19 @@ public class EntityManager {
         itemEnt.layer = 1;
         itemEnt.colHitbox.setDefaultHitHitbox();
         itemEnt.hitHitbox.setDefaultHitHitbox();
+
+        entities.add(itemEnt);
+    }
+    public void spawnItem(int worldX, int worldY, double vx, double vy, ItemStack stack) {
+        ItemEntity itemEnt = new ItemEntity(world, stack);
+
+        itemEnt.worldX = worldX;
+        itemEnt.worldY = worldY;
+        itemEnt.layer = 1;
+        itemEnt.colHitbox.setDefaultHitHitbox();
+        itemEnt.hitHitbox.setDefaultHitHitbox();
+        itemEnt.setVelocity(vx, vy);
+        itemEnt.setCooldown(60);
 
         entities.add(itemEnt);
     }

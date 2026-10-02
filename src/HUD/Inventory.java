@@ -1,6 +1,7 @@
 package HUD;
 
 import HUD.crafting.CraftingResource;
+import entity.Direction;
 import entity.player.Player;
 import items.*;
 import items.tags.ItemTag;
@@ -9,6 +10,7 @@ import main.KeyHandler;
 import main.Registry;
 import util.ArmorCombination;
 
+import java.awt.*;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -49,9 +51,24 @@ public class Inventory {
             int amount = dis.readInt();
             stacks[i] = new ItemStack(itemName, amount);
         }
-        addItemStack(new ItemStack("door", 1));
+        addItemStack("one_mob_spawner", 1);
+        /* Building Kit
+        addItemStack("grass", 1);
+        addItemStack("red_bricks", 1);
+        addItemStack("bricks", 1);
+        addItemStack("door", 1);
+        addItemStack("structure_void", 1);
+        addItemStack("structure_wand", 1);
+        addItemStack("limited_spawner", 1);
+        addItemStack("spawner", 1);
+        addItemStack("loot_chest", 1);
+        addItemStack("cobweb", 1);
+        addItemStack("bed", 1);
+        */
+
         rebindSlots();
     }
+
     public void rebindSlots() {
         for (int i = 0; i < player.inventoryPanel.slots.length; i++) {
             player.inventoryPanel.slots[i].stack = stacks[i];
@@ -69,6 +86,18 @@ public class Inventory {
         picked.setEmpty();
 
         player.hotbarPanel.dirty = true;
+    }
+
+    public void dropItemStack(ItemStack stack) {
+        Direction direction = player.direction;
+        Point playerPos = player.getTilePos();
+        switch (direction) {
+            case UP -> player.getWorld().spawnItem(playerPos.x, playerPos.y, 0, -5, stack.copy());
+            case LEFT -> player.getWorld().spawnItem(playerPos.x, playerPos.y, -5, 0, stack.copy());
+            case DOWN -> player.getWorld().spawnItem(playerPos.x, playerPos.y, 0, 5, stack.copy());
+            case RIGHT -> player.getWorld().spawnItem(playerPos.x, playerPos.y, 5, 0, stack.copy());
+        }
+        stack.setEmpty();
     }
 
     public void addItemStackTo(ItemStack stack, Inventory inventory) {
@@ -128,6 +157,7 @@ public class Inventory {
             }
         }
     }
+
     public void addItemStack(ItemStack itemStack) {
         String nameId = itemStack.getItemName();
         int amount = itemStack.getAmount();
@@ -151,7 +181,6 @@ public class Inventory {
             }
             if (tempAmount <= 0) return;
         }
-
     }
 
     public void removeCraftingResource(CraftingResource resource) {

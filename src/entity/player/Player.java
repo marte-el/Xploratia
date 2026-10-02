@@ -16,6 +16,7 @@ import main.KeyHandler;
 import tiles.Tile;
 import tiles.TilePlaceContext;
 import tiles.states.TileStateContext;
+import world.WLDType;
 import world.World;
 
 import java.awt.*;
@@ -45,6 +46,7 @@ public class Player extends LivingEntity {
     public InventoryPanel inventoryPanel;
     public CraftingPanel craftingPanel;
     public SpawnPointsPanel spawnPointsPanel;
+    public BossBarManager bossBarManager;
     public boolean dead = false;
     public List<SpawnPoint> spawnPoints = new ArrayList<>();
     public int healingCooldown = 420; // 7 s
@@ -60,6 +62,7 @@ public class Player extends LivingEntity {
         this.knockbackCapacity = 8;
         this.inventory = new Inventory(this);
         this.inventoryPanel = new InventoryPanel(this);
+        this.bossBarManager = new BossBarManager();
         this.craftingPanel = new CraftingPanel(this);
         this.spawnPointsPanel = new SpawnPointsPanel(this);
         this.hotbarPanel = new HotbarPanel(this);
@@ -76,6 +79,19 @@ public class Player extends LivingEntity {
         loadImages();
         createModel();
 
+    }
+
+    public void dropItem() {
+        Direction direction = this.direction;
+        ItemStack stack = getItemOnHand();
+        Point playerPos = getTilePos();
+        switch (direction) {
+            case UP -> world.spawnItem(playerPos.x, playerPos.y, 0, -5, stack.copy());
+            case LEFT -> world.spawnItem(playerPos.x, playerPos.y, -5, 0, stack.copy());
+            case DOWN -> world.spawnItem(playerPos.x, playerPos.y, 0, 5, stack.copy());
+            case RIGHT -> world.spawnItem(playerPos.x, playerPos.y, 5, 0, stack.copy());
+        }
+        stack.setEmpty();
     }
 
     public static void loadImages() {
@@ -114,6 +130,7 @@ public class Player extends LivingEntity {
         for (SpawnPoint sp : spawnPoints) {
             sp.save(dos);
         }
+        dos.writeUTF(world.getType().name);
 
     }
     public void loadP(DataInputStream dis) throws IOException {
@@ -190,9 +207,10 @@ public class Player extends LivingEntity {
 
     @Override
     public void update() {
-
+        long t1 = System.nanoTime();
         super.update();
 
+        long t2 = System.nanoTime();
         if (creative) health = maxHealth;
 
         if (knockbackReceived > 0) {
@@ -219,7 +237,7 @@ public class Player extends LivingEntity {
         keyH.horizontalOppositePressed = keyH.walkLeft && keyH.walkRight;
         keyH.verticalOppositePressed = keyH.walkForward && keyH.walkBackward;
 
-        if (isOnWater() && !creative) {
+        if ((isOnWater() || isOnCobweb()) && !creative) {
             normalSpeed = (int) ((double) defaultSpeed * 0.4);
         } else normalSpeed = defaultSpeed;
         if ((keyH.walkLeft && (keyH.walkForward || keyH.walkBackward)) || (keyH.walkRight && (keyH.walkForward || keyH.walkBackward))) {
@@ -229,6 +247,8 @@ public class Player extends LivingEntity {
             keyH.diagonalPressed = false;
             this.speed = normalSpeed;
         }
+
+        long t3 = System.nanoTime();
         if ((!collisionXOn && !collisionYOn) && ((keyH.walkForward || keyH.walkBackward || keyH.walkLeft || keyH.walkRight) && (!keyH.horizontalOppositePressed && !keyH.verticalOppositePressed))) {
             spriteCounter++;
             if (spriteCounter >= 12) {
@@ -274,11 +294,15 @@ public class Player extends LivingEntity {
 
         }
 
+        long t4 = System.nanoTime();
         if (!damaging) this.actualImage = getActualImageByState();
 
+        long t5 = System.nanoTime();
         if (!dead) world.getGp().colChecker.moveWithCollision(this);
+
         //----------Counters-------------------------
 
+        long t6 = System.nanoTime();
         timeSinceLastDamage++;
 
         if (health >= maxHealth || damageInd != 0) {
@@ -291,6 +315,7 @@ public class Player extends LivingEntity {
         health = Math.min(health, maxHealth);
         //-------------------------------------------
 
+        long t7 = System.nanoTime();
 
         if (keyH.inventoryToggle) {
             if (onChestInv) {
@@ -303,9 +328,34 @@ public class Player extends LivingEntity {
         }
 
         //------------Player actions-----------------
+
+        long t8 = System.nanoTime();
         if (inventoryPanel.open || onChestInv) return;
         playerAct.update();
 
+        long tf = System.nanoTime() - t1;
+        long f = System.nanoTime();
+        if (tf > 20000000) {
+            long tf0 = (t2-t1);
+            System.out.println("t0: " + tf0 + "(" + tf0*100/tf + " %)");
+
+            long tf2 = (t3-t2);
+            System.out.println("t2: " + tf2 + "(" + tf2*100/tf + " %)");
+            long tf3 = (t4-t3);
+            System.out.println("t3: " + tf3 + "(" + tf3*100/tf + " %)");
+            long tf4 = (t5-t4);
+            System.out.println("t4: " + tf4 + "(" + tf4*100/tf + " %)");
+            long tf5 = (t6-t5);
+            System.out.println("t5: " + tf5 + "(" + tf5*100/tf + " %)");
+            long tf6 = (t7-t6);
+            System.out.println("t6: " + tf6 + "(" + tf6*100/tf + " %)");
+            long tf7 = (t8-t7);
+            System.out.println("t7: " + tf7 + "(" + tf7*100/tf + " %)");
+            long tf8 = (f-t8);
+            System.out.println("t8: " + tf8 + "(" + tf8*100/tf + " %)");
+
+            System.out.println("Time: " + tf);
+        }
     }
 
     public void give(ItemStack itemStack) {

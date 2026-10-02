@@ -1,4 +1,4 @@
-package util.loot_tables;
+package util.loot_tables.tiles;
 
 import HUD.ItemStack;
 import com.google.gson.JsonElement;
@@ -9,6 +9,7 @@ import items.ItemTypes;
 import items.ToolAndWeaponsLevels;
 import main.Registry;
 import tiles.Tile;
+import util.loot_tables.chests.DropEntry;
 
 import java.io.IOException;
 import java.io.InputStream;

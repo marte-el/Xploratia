@@ -2,6 +2,7 @@ package tiles;
 
 import items.ItemTypes;
 import main.Registry;
+import tiles.tile_entities.LimitedSpawnerTileEntity;
 
 public class Tiles {
 
@@ -27,6 +28,12 @@ public class Tiles {
     public static Grave GRAVE;
 
     public static Tile COBWEB;
+    public static LimitedSpawnerTile LIMITED_SPAWNER;
+
+    public static Tile RED_BRICKS;
+
+    public static OneMobSpawnerTile ONE_MOB_SPAWNER;
+    public
 
     public static void init() {
         AIR = register(0, "air", new Air(TileBehavior.Properties.of()
@@ -103,7 +110,21 @@ public class Tiles {
                 .L1Placeable()));
         BED = register(16, "bed", new BedTile());
         GRAVE = register(17, "grave", new Grave());
-        COBWEB = register(18, "cobweb", new Tile(TileBehavior.Properties.of().L1Placeable().hardness(15).correctTool(ItemTypes.SCISSOR)));
+        COBWEB = register(18, "cobweb", new Tile(TileBehavior.Properties.of()
+                .L1Placeable()
+                .hardness(15)
+                .correctTool(ItemTypes.SCISSOR)));
+        LIMITED_SPAWNER = register(19, "limited_spawner", new LimitedSpawnerTile());
+
+        RED_BRICKS = register(20, "red_bricks", new Tile(TileBehavior.Properties.of()
+                .simple()
+                .L1Placeable()
+                .L0Placeable()
+                .hardness(10f)
+                .hasCollision()
+                .requiresCorrectToolForDrops()
+                .correctTool(ItemTypes.PICKAXE)));
+        ONE_MOB_SPAWNER = register(21, "one_mob_spawner", new OneMobSpawnerTile());
     }
 
     public static <T extends Tile> T getTile(String id) {

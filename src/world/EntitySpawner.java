@@ -1,6 +1,5 @@
 package world;
 
-import entity.Skeleton;
 import main.GamePanel;
 import tiles.tags.TileTags;
 

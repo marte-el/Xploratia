@@ -5,16 +5,19 @@ import items.Item;
 import items.TileItem;
 import tiles.Tile;
 import util.BiMap;
-import util.loot_tables.ChestLootTable;
-import util.loot_tables.ChestLootTableTypes;
-import util.loot_tables.TileDropTable;
+import util.loot_tables.chests.ChestLootTable;
+import util.loot_tables.chests.ChestLootTableTypes;
+import util.loot_tables.tiles.TileDropTable;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Registry {
 
     private static final BiMap<String, Tile> TILES = new BiMap<>();
     private static final BiMap<String, Integer> tileNameId = new BiMap<>();
+    private static final Map<Integer, Tile> TILES_BY_ID = new HashMap<>();
 
     private static final BiMap<String, Item> ITEMS = new BiMap<>();
     private static final BiMap<String, Integer> itemNameId = new BiMap<>();
@@ -62,6 +65,7 @@ public class Registry {
     public static <T extends Tile> T registerTile(int id, String name, Tile tile) {
         tileNameId.put(name, id);
         TILES.put(name, tile);
+        TILES_BY_ID.put(id, tile);
         return (T) tile;
     }
 
@@ -108,6 +112,10 @@ public class Registry {
 
     public static Integer getTileId(String name) {
         return tileNameId.get(name);
+    }
+    @SuppressWarnings("unchecked")
+    public static <T extends Tile> T getTileById(int id) {
+        return (T) TILES_BY_ID.get(id);
     }
 
     @SuppressWarnings("unchecked")

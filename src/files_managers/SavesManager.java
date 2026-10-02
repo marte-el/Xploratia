@@ -2,24 +2,36 @@ package files_managers;
 
 import main.GamePanel;
 import main.Main;
+import world.FinalWorld;
+import world.WLDType;
 import world.World;
 
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.FileTime;
-import java.util.Comparator;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class SavesManager {
-
+    public static void copy(String resRoute, Path destination) {
+        try (InputStream in = SavesManager.class.getResourceAsStream(resRoute)) {
+            if (in == null) {
+                throw new IllegalArgumentException("Resource not found: " + resRoute);
+            }
+            Files.createDirectories(destination.getParent());
+            Files.copy(in, destination, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
     public static World createWorld(String name, GamePanel gp, long seed) throws IOException {
         String path = "saves/" + name;
         Path folder = Path.of(path);
         Files.createDirectories(folder);
 
         String dbPath = folder.resolve("chunks.db").toString();
+        copy("/final_world/final_world.db", folder.resolve("final_world.db"));
         World newWorld = new World(gp, seed, dbPath);
 
         Path dataFile = folder.resolve("data.gam");
@@ -27,6 +39,7 @@ public class SavesManager {
         DataOutputStream dos = new DataOutputStream(bos);
         dos.writeLong(seed);
         dos.writeLong(0);
+        dos.writeUTF(WLDType.NORMAL.name);
         byte[] data = bos.toByteArray();
         Files.write(dataFile, data);
 
@@ -40,16 +53,9 @@ public class SavesManager {
     }
     public static List<Path> getSortedWorlds() {
         List<Path> sorted;
-        try {
-            sorted = Files.list(SavesManager.getSavesFolder())
-                    .filter(Files::isDirectory)
-                    .sorted(Comparator.comparing((Path p) -> {
-                        try {
-                            return Files.readAttributes(p, BasicFileAttributes.class).creationTime();
-                        } catch (IOException e) {
-                            return FileTime.fromMillis(0);
-                        }
-                    }).reversed())
+        try (Stream<Path> stream = Files.list(getSavesFolder())) {
+            sorted = stream.filter(Files::isDirectory)
+                    .sorted(/* tu comparator */)
                     .toList();
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -67,8 +73,17 @@ public class SavesManager {
         long seed = dis.readLong();
         Main.gamePanel.time = dis.readLong();
 
+        WLDType type = WLDType.getType(dis.readUTF());
+
         String dbPath = folder.resolve("chunks.db").toString();
-        World world = new World(Main.gamePanel, seed, dbPath);
+        String dbFinalWldPath = folder.resolve("final_world.db").toString();
+        World world;
+
+        switch (type) {
+            case NORMAL -> world = new World(Main.gamePanel, seed, dbPath);
+            case FINAL -> world = new FinalWorld(Main.gamePanel, seed, dbFinalWldPath);
+            case null -> throw new IllegalStateException("Data file has no world type");
+        }
 
         Path playerFile = folder.resolve("player_data.gam");
         byte[] playerBytes = Files.readAllBytes(playerFile);
@@ -84,6 +99,7 @@ public class SavesManager {
         DataOutputStream dos = new DataOutputStream(bos);
         dos.writeLong(world.seed);
         dos.writeLong(Main.gamePanel.time);
+        dos.writeUTF(Main.gamePanel.world.getType().name);
         Files.write(dataFile, bos.toByteArray());
         Path playerFile = folder.resolve("player_data.gam");
         Files.write(playerFile, EntitySaver.serializePlayer(world.getPlayer()));

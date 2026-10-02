@@ -1,15 +1,14 @@
 package world;
 
 import entity.Entity;
-import entity.EntityType;
 import entity.Node;
-import entity.Skeleton;
 import main.GamePanel;
 import main.Registry;
 import tiles.*;
 import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
 import tiles.tags.TileTags;
+import util.GameImages;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -26,7 +25,7 @@ public class Chunk implements Serializable {
     GamePanel gp;
     public int[] palette;
     public int[] blockData;
-    public BufferedImage buffer, backBuffer;
+    public BufferedImage buffer;
     public boolean dirty = false;
     public boolean dirtySave = false;
     public int[] blockMeta;
@@ -57,7 +56,6 @@ public class Chunk implements Serializable {
         this.palette = palette;
         this.blockData = blockData;
         this.buffer = new BufferedImage(width * GamePanel.tileSize, height * GamePanel.tileSize, BufferedImage.TYPE_INT_ARGB);
-        this.backBuffer = null;
         this.blockMeta = blockMeta;
         node = new Node[width*height];
         createNodes();
@@ -83,45 +81,59 @@ public class Chunk implements Serializable {
         this.eManager.addEntity(e);
     }
 
+
+    private static final java.util.concurrent.ConcurrentLinkedQueue<BufferedImage> bufferPool =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static BufferedImage acquireBuffer(int w, int h) {
+        BufferedImage img = bufferPool.poll();
+        if (img == null || img.getWidth() != w || img.getHeight() != h) {
+            return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        }
+        return img;
+    }
+
+    private static void releaseBuffer(BufferedImage img) {
+        if (img != null) bufferPool.offer(img);
+    }
+
     public void rebuild() {
         updateNodes();
-        if (backBuffer == null) {
-            backBuffer = new BufferedImage(
-                    width * GamePanel.tileSize,
-                    height * GamePanel.tileSize,
-                    BufferedImage.TYPE_INT_ARGB
-            );
-        }
-        Graphics2D bg2 = backBuffer.createGraphics();
-        if (buffer == null) buffer = new BufferedImage(width * GamePanel.tileSize, height * GamePanel.tileSize, BufferedImage.TYPE_INT_ARGB);
+        int w = width * GamePanel.tileSize;
+        int h = height * GamePanel.tileSize;
+
+        BufferedImage newBuffer = acquireBuffer(w, h);
+        Graphics2D bg2 = newBuffer.createGraphics();
+        if (buffer == null) buffer = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
 
         bg2.setComposite(AlphaComposite.Clear);
-        bg2.fillRect(0, 0, buffer.getWidth(), buffer.getHeight());
+        bg2.fillRect(0, 0, w, h);
         bg2.setComposite(AlphaComposite.SrcOver);
 
         for (int l = 0; l < layers; l++) {
             if (l == 1) {
                 bg2.setColor(new Color(40, 40, 40, 45));
-                bg2.fillRect(0, 0, defaultSize*GamePanel.tileSize, defaultSize*GamePanel.tileSize);
+                bg2.fillRect(0, 0, defaultSize * GamePanel.tileSize, defaultSize * GamePanel.tileSize);
             }
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    int id = getTileId(x,y,l);
-                    int meta = getBlockMeta(x,y,l);
+                    int id = getTileId(x, y, l);
+                    int meta = getBlockMeta(x, y, l);
+                    if (l == 0 && id == 0 && getTileId(x, y, 1) == 0) {
+                        bg2.drawImage(GameImages.world_background, x * GamePanel.tileSize, y * GamePanel.tileSize, null);
+                    }
                     BufferedImage img = TileModels.getImage(id, meta);
-                    bg2.drawImage(img, x* GamePanel.tileSize, y* GamePanel.tileSize, null);
-
+                    bg2.drawImage(img, x * GamePanel.tileSize, y * GamePanel.tileSize, null);
                 }
             }
         }
 
         bg2.dispose();
 
-
-        // Swap atòmic
-        BufferedImage temp = buffer;
-        buffer = backBuffer;
-        backBuffer = temp;
+        // Atomic swap — render thread only ever sees a fully-drawn buffer
+        BufferedImage old = buffer;
+        buffer = newBuffer;
+        releaseBuffer(old);
 
         dirtySave = true;
         dirty = false;
@@ -211,7 +223,7 @@ public class Chunk implements Serializable {
         eManager.update();
         tileEntityManager.update();
     }
-    public  <T extends Tile> void updateGenerated() {
+    public <T extends Tile> void updateGenerated() {
         for (int l = 0; l<layers; l++){
             for (int y = 0; y<height; y++) {
                 for (int x = 0; x<width; x++) {

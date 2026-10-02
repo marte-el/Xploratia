@@ -1,8 +1,6 @@
-package util.loot_tables;
+package util.loot_tables.tiles;
 
 import items.Item;
-import items.ItemTypes;
-import items.ToolAndWeaponsLevels;
 
 import java.util.Random;
 

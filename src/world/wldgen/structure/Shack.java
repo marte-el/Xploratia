@@ -6,16 +6,11 @@ import java.util.List;
 
 public class Shack extends CompoundStructure {
 
-    public static final List<ConnectionType> connTypes = registerConnectionTypes(Shack.class);
-
     public static final ConnectedStructurePiece SHACK = registerPiece((StructureCreator.load("structure/shack")));
 
-    static {
-        maxPieces = 15;
-    }
 
     public int getNumOfPossibleConnections() {
-        return connTypes.size();
+        return 0;
     }
 
     public static GeneratedCompoundStructure generateCompoundStructure(Random random) {
@@ -32,6 +27,10 @@ public class Shack extends CompoundStructure {
         return new GeneratedCompoundStructure(map);
     }
 
+    static ConnectedStructurePiece registerPiece(StructurePiece piece, PossibleStructureConnection... connections) {
+        if (piece == null) return null;
+        return piece.toConnected(List.of(connections));
+    }
 
 
 }

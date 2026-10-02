@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import tiles.states.Property;
 import tiles.states.TileStateContext;
 import tiles.tags.TileTag;
-import util.loot_tables.TileDropTable;
-import util.loot_tables.TileDropTables;
+import util.loot_tables.tiles.TileDropTable;
+import util.loot_tables.tiles.TileDropTables;
 import world.World;
 
 import java.util.ArrayList;

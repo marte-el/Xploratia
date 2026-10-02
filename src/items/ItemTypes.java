@@ -14,7 +14,8 @@ public enum ItemTypes {
     KNIFE(false, true),
     SCISSOR(true, false),
     ARROW,
-    BOW;
+    BOW,
+    PORTAL;
 
     private final boolean isTool;
     private final boolean isWeapon;

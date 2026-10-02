@@ -100,6 +100,7 @@ public class CreateGamePanel extends JPanel implements MenuPanel {
                         }
                         close();
                         Main.initGame(world, wldName);
+                        Main.loadingGameMenu.open();
                     }
                 }
                 if (selectedLabel != null) {

@@ -1,0 +1,21 @@
+{
+  "pools": [
+    {
+      "rolls": {"min": 3, "max": 5},
+      "entries": [
+        {"item_name": "red_bricks", "weight": 3, "max": 15, "min": 8},
+        {"item_name": "arrow", "weight": 10, "max": 8, "min": 4},
+        {"item_name": "bone", "weight": 10, "max": 6, "min": 2},
+        {"item_name": "NanO", "weight": 4, "max": 0, "min": 0}
+      ]
+    },
+    {
+      "rolls": {"min": 2, "max": 2},
+      "entries": [
+        {"item_name": "iron_pickaxe", "weight": 2, "max": 1, "min": 1},
+        {"item_name": "bow", "weight": 10, "max": 1, "min": 1},
+        {"item_name": "NanO", "weight": 2, "max": 0, "min": 0}
+      ]
+    }
+  ]
+}

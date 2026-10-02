@@ -61,6 +61,11 @@ public abstract class Entity implements Recolorable {
         int ty = Math.floorDiv(worldY+GamePanel.tileSize/2, GamePanel.tileSize);
         return world.getTile(tx, ty, 0) == Tiles.WATER;
     }
+    public boolean isOnCobweb() {
+        int tx = Math.floorDiv(worldX+GamePanel.tileSize/2, GamePanel.tileSize);
+        int ty = Math.floorDiv(worldY+GamePanel.tileSize/2, GamePanel.tileSize);
+        return world.getTile(tx, ty, 0) == Tiles.COBWEB || world.getTile(tx, ty, 1) == Tiles.COBWEB;
+    }
 
     protected static BufferedImage setup(String location) {
         BufferedImage scaled = new BufferedImage(GamePanel.tileSize, GamePanel.tileSize, Transparency.TRANSLUCENT);

@@ -86,7 +86,7 @@ public class Skeleton extends LivingEntity implements Recolorable {
             int dy = targetY - worldY;
 
 
-            if (isOnWater()) {
+            if (isOnWater() || isOnCobweb()) {
                 normalSpeed = (int) ((double) defaultSpeed * 0.5);
             } else normalSpeed = defaultSpeed;
 

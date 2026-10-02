@@ -1,0 +1,21 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "iron_ingot",
+          "amount": 4
+        },
+        {
+          "item": "rope",
+          "amount": 1
+        },
+        {
+          "item": "stick",
+          "amount": 3
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

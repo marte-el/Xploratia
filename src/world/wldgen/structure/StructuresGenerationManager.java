@@ -12,7 +12,7 @@ public class StructuresGenerationManager {
 
     public static StructureGeneration FORTRESS = register(20, 5, Fortress::generateCompoundStructure, 5, "fortress");
     public static StructureGeneration SHACK = register(12, 2, Shack::generateCompoundStructure, 1, "shack");
-
+    public static StructureGeneration RED_FORTRESS = register(22, 6, RedFortress::generateCompoundStructure, 6, "red_fortress");
 
     public static StructureGeneration register(int spacing, int separation, Function<Random, GeneratedCompoundStructure> action, int chunkRadiusToCheck, String name) {
         StructureGeneration gen = new StructureGeneration(spacing, separation, action, chunkRadiusToCheck, name);

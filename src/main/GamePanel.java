@@ -2,12 +2,17 @@ package main;
 
 import Options.Settings;
 import files_managers.SavesManager;
+import util.Math2;
 import world.Chunk;
+import world.FinalWorld;
 import world.World;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -28,6 +33,8 @@ public class GamePanel extends JPanel implements Runnable {
     public int camX;
     public int camY;
     public World world;
+    public World normalWorld;
+    public FinalWorld finalDimension;
     public CollisionChecker colChecker;
     Thread gameThread;
     public Queue<Chunk> pendingChunkUpdates = new ConcurrentLinkedQueue<>();
@@ -42,7 +49,12 @@ public class GamePanel extends JPanel implements Runnable {
         this.setDoubleBuffered(true);
         this.setFocusable(true);
         gameThread = new Thread(this);
-
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentMoved(ComponentEvent e) {
+                 // fuerza refresco en el próximo uso
+            }
+        });
     }
 
     public void pauseGame() {
@@ -64,6 +76,7 @@ public class GamePanel extends JPanel implements Runnable {
     public void startGameThread(World world) {
         paused = false;
         this.world = world;
+        this.finalDimension = new FinalWorld(Main.gamePanel, world.seed, world.pathToChunks.getParent().resolve("final_world.db").toString());
         running = true;
         maxScreenCol = Settings.viewDistance.getValue(); //28
         maxScreenRow = (int) Math.round(Settings.viewDistance.getValue()*((double)4/7)); //16
@@ -77,6 +90,7 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(world.player.keyH);
         this.addMouseListener(world.player.keyH);
         requestFocusInWindow();
+        this.normalWorld = world;
         this.world = world;
     }
 
@@ -86,6 +100,12 @@ public class GamePanel extends JPanel implements Runnable {
         this.removeKeyListener(world.player.keyH);
         this.removeMouseListener(world.player.keyH);
         running = false;
+
+        try {
+            world.chunkStorage.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         gameThread.interrupt();
     }
 
@@ -99,6 +119,13 @@ public class GamePanel extends JPanel implements Runnable {
         int drawCount = 0;
         long secTimer = 0;
         int count = 0;
+
+        camX = (world.player.worldX - screenWidth / 2) + tileSize / 2;
+        camY = (world.player.worldY - screenHeight / 2) + tileSize / 2;
+        while (gameThread != null && running && !Thread.currentThread().isInterrupted() && world.getChunkIn(world.getPlayer().getTilePos().x, world.getPlayer().getTilePos().y) == null) {
+            world.startEnsureLoadedChunksNearby();
+        }
+        Main.loadingGameMenu.close();
         while (gameThread != null && running && !Thread.currentThread().isInterrupted()) {
             currentTime = System.nanoTime();
             delta += (currentTime - lastTime) / drawInterval;
@@ -109,17 +136,50 @@ public class GamePanel extends JPanel implements Runnable {
 
 
             if (delta >= 1) {
+                long t1 = System.nanoTime();
                 if (!paused) {
                     time++;
+                    long t = System.nanoTime();
                     world.setVisibleChunks();
+
+                    long t0 = System.nanoTime();
                     update();
+                    long t2 = System.nanoTime();
                     world.update();
+                    long t3 = System.nanoTime();
                     world.eSpawner.updateMobCount();
+                    long t4 = System.nanoTime();
                     world.eSpawner.spawnTry(this);
+                    long t5 = System.nanoTime();
+                    world.player.update();
                     world.player.hotbarPanel.update(world.player.keyH);
+                    long t6 = System.nanoTime();
                     world.player.healthPanel.repaint();
+                    long t7 = System.nanoTime();
                     Chunk chunk = pendingChunkUpdates.poll();
                     if (chunk != null) chunk.updateGenerated();
+
+                    long tf = System.nanoTime() - t1;
+                    long f = System.nanoTime();
+                    if (tf > 20000000) {
+                        long tf0 = (t2-t0);
+                        System.out.println("t0: " + tf0 + "(" + tf0*100/tf + " %)");
+
+                        long tf2 = (t3-t2);
+                        System.out.println("t2: " + tf2 + "(" + tf2*100/tf + " %)");
+                        long tf3 = (t4-t3);
+                        System.out.println("t3: " + tf3 + "(" + tf3*100/tf + " %)");
+                        long tf4 = (t5-t4);
+                        System.out.println("t4: " + tf4 + "(" + tf4*100/tf + " %)");
+                        long tf5 = (t6-t5);
+                        System.out.println("t5: " + tf5 + "(" + tf5*100/tf + " %)");
+                        long tf6 = (t7-t6);
+                        System.out.println("t6: " + tf6 + "(" + tf6*100/tf + " %)");
+                        long tf7 = (f-t7);
+                        System.out.println("t7: " + tf7 + "(" + tf7*100/tf + " %)");
+
+                        System.out.println("Time: " + tf);
+                    }
                 }
 
                 repaint();
@@ -148,8 +208,23 @@ public class GamePanel extends JPanel implements Runnable {
 
                     count=0;
                 }
-                count++;
                 */
+                if (count > 100) {
+                    Runtime runtime = Runtime.getRuntime();
+
+// Sugerir al recolector de basura que limpie memoria antes de medir
+                    runtime.gc();
+
+// Calcular memoria usada: Memoria Total - Memoria Libre
+                    long memoriaUsada = runtime.totalMemory() - runtime.freeMemory();
+
+                    //System.out.println("Memoria usada en bytes: " + memoriaUsada);
+                    //System.out.println("Memoria usada en MB: " + (memoriaUsada / (1024 * 1024)));
+                    count = 0;
+                }
+                count++;
+
+
             }
             if (world.player.keyH.escapePressed) {
                 Main.pauseGamePanel.open();
@@ -179,7 +254,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void update() {
         world.ensureLoadedChunksNearby();
-        world.player.update();
+        if (!world.player.bossBarManager.isEmpty()) world.player.bossBarManager.update();
 
     }
 
@@ -230,6 +305,8 @@ public class GamePanel extends JPanel implements Runnable {
             }
             world.player.draw(g2, 0, 0);
 
+            // --- Boss Bars ---
+            if (!world.player.bossBarManager.isEmpty()) world.player.bossBarManager.repaint();
             //------------Debug------------
             if (Settings.debug.getValue()) world.player.playerAct.drawDebug(g2, camX, camY);
 

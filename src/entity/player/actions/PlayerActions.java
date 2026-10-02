@@ -1,6 +1,8 @@
 package entity.player.actions;
 
 import HUD.InventorySlot;
+import HUD.ItemStack;
+import entity.Direction;
 import entity.LivingEntity;
 import entity.player.Player;
 import items.*;
@@ -19,17 +21,21 @@ import world.wldgen.structure.StructurePiece;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionListener;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlayerActions {
+public class PlayerActions implements MouseMotionListener {
 
     GamePanel gp;
     KeyHandler keyH;
     World world;
     Player player;
 
+    private volatile int lastMouseScreenX, lastMouseScreenY;
+    private volatile boolean mousePosKnown = false;
     double mouseDirectionX, mouseDirectionY;
     double distance;
     public int lastClickTileX;
@@ -47,33 +53,75 @@ public class PlayerActions {
     public int breakDelayCount = 0;
     public static final int USE_DELAY = 20; //0.3 s
     public static final int CREATIVE_BREAK_DELAY = 20; //0.3 s
+    Point mouseScreen, panelScreen;
 
     public PlayerActions(GamePanel gp, Player player) {
         this.gp = gp;
         this.keyH = player.keyH;
         this.world = gp.world;
         this.player = player;
+        gp.addMouseMotionListener(this);
+    }
 
+    @Override
+    public void mouseMoved(MouseEvent e) {
+        lastMouseScreenX = e.getX(); // ya viene en coordenadas relativas al panel!
+        lastMouseScreenY = e.getY();
+        mousePosKnown = true;
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        mouseMoved(e);
     }
 
     public void loadPositionVariables() {
         if (world == null) this.world = gp.world;
+        if (!mousePosKnown) return;
+        long a = System.nanoTime();
+        int logicalX = (int) (lastMouseScreenX / GamePanel.scaleX);
+        int logicalY = (int) (lastMouseScreenY / GamePanel.scaleY);
 
-        tilePos = getTilePosOnMouse();
+        long b = System.nanoTime();
+        int worldX = logicalX + gp.camX;
+        int worldY = logicalY + gp.camY;
+
+        tilePos = new Point(Math.floorDiv(worldX, GamePanel.tileSize), Math.floorDiv(worldY, GamePanel.tileSize));
         lastClickTileX = tilePos.x;
         lastClickTileY = tilePos.y;
+        long c = System.nanoTime();
 
-        worldPos = getWorldPosOnMouse();
-        mouseDirectionX = worldPos.x - (player.worldX + (double) GamePanel.tileSize /2);
-        mouseDirectionY = worldPos.y - (player.worldY + (double) GamePanel.tileSize /2);
+        worldPos = new Point(worldX, worldY);
+        mouseDirectionX = worldPos.x - (player.worldX + (double) GamePanel.tileSize / 2);
+        mouseDirectionY = worldPos.y - (player.worldY + (double) GamePanel.tileSize / 2);
         distance = Math.sqrt(mouseDirectionX * mouseDirectionX + mouseDirectionY * mouseDirectionY);
+        long d = System.nanoTime();
 
         chunk = world.getChunkIn(tilePos.x, tilePos.y);
-
+        long e = System.nanoTime();
         lastClickTileL0 = world.getTile(tilePos.x, tilePos.y, 0);
         lastClickTileL1 = world.getTile(tilePos.x, tilePos.y, 1);
 
 
+        long f = System.nanoTime();
+        long total = f - a;
+        if (total > 15_000_000) {
+            System.out.println(
+                    "b:" + (b-a)/1000000 + "ms " +
+                            "c:" + (c-b)/1000000 + "ms " +
+                            "d:" + (d-c)/1000000 + "ms " +
+                            "e:" + (e-d)/1000000 + "ms " +
+                            "f:" + (f-e)/1000000 + "ms "
+            );
+        }
+    }
+
+    public void dropAction() {
+        if (keyH.dropPressed) {
+            if (!player.onChestInv && !player.inventoryPanel.open) {
+                player.dropItem();
+            }
+        }
     }
 
     public boolean isDoingAction() {
@@ -81,7 +129,7 @@ public class PlayerActions {
             breakingTicks = 0;
             breakingProgress = 0;
         }
-        return (keyH.rightClickPressed && !keyH.leftClickPressed) || (!keyH.rightClickPressed && keyH.leftClickPressed);
+        return (keyH.rightClickPressed && !keyH.leftClickPressed) || (!keyH.rightClickPressed && keyH.leftClickPressed) || keyH.dropPressed;
     }
 
     @SuppressWarnings("unchecked")
@@ -99,43 +147,45 @@ public class PlayerActions {
             }
         } else
             if (keyH.rightClickPressed && useDelayCount % USE_DELAY == 0) {
-            TileBreakOnContext ctx = new TileBreakOnContext(player);
-            if (ctx.getItemType() == ItemTypes.SPECIAL) {
-                selectedCorner2 = new Point(lastClickTileX, lastClickTileY);
-                return;
-            }
-            if (!gp.colChecker.hasLineOfSight(player, lastClickTileX, lastClickTileY) && !player.creative) return;
+                System.out.println("used: " + lastClickTileL0 + " " + lastMouseScreenX + " " + lastMouseScreenY);
+                if (lastClickTileL1 == null || lastClickTileL0 == null) return;
+                TileBreakOnContext ctx = new TileBreakOnContext(player);
+                if (ctx.getItemType() == ItemTypes.SPECIAL) {
+                    selectedCorner2 = new Point(lastClickTileX, lastClickTileY);
+                    return;
+                }
+                if (!gp.colChecker.hasLineOfSight(player, lastClickTileX, lastClickTileY) && !player.creative) return;
 
-            if (chunk != null && distance <= player.useRadius) {
-                TilePlaceContext placeContext = new TilePlaceContext(new Point(worldPos.x, worldPos.y), player);
-                InventorySlot slot = player.hotbarPanel.getSelectedSlotInv();
-                if (lastClickTileL1.usable) {
-                    lastClickTileL1.use(player, lastClickTileX, lastClickTileY, 1);
-                } else if (lastClickTileL0.usable) {
-                    lastClickTileL0.use(player, lastClickTileX, lastClickTileY, 0);
-                } else if (selectedItem instanceof TileItem<?>) {
-                    T tile = ((TileItem<T>) selectedItem).tile;
-                    if (lastClickTileL1 == Tiles.AIR && lastClickTileL0 != Tiles.AIR && !lastClickTileL0.hasTag(TileTags.REPLACEABLE) && selectedItem.L1Placeable) {
-                        if (!CollisionChecker.intersects(player, lastClickTileX * GamePanel.tileSize, lastClickTileY * GamePanel.tileSize)) {
-                            player.placeTile(lastClickTileX, lastClickTileY, 1, tile, null, placeContext);
+                if (chunk != null && distance <= player.useRadius) {
+                    TilePlaceContext placeContext = new TilePlaceContext(new Point(worldPos.x, worldPos.y), player);
+                    InventorySlot slot = player.hotbarPanel.getSelectedSlotInv();
+                    if (lastClickTileL1.usable) {
+                        lastClickTileL1.use(player, lastClickTileX, lastClickTileY, 1);
+                    } else if (lastClickTileL0.usable) {
+                        lastClickTileL0.use(player, lastClickTileX, lastClickTileY, 0);
+                    } else if (selectedItem instanceof TileItem<?>) {
+                        T tile = ((TileItem<T>) selectedItem).tile;
+                        if (lastClickTileL1 == Tiles.AIR && lastClickTileL0 != Tiles.AIR && !lastClickTileL0.hasTag(TileTags.REPLACEABLE) && selectedItem.L1Placeable) {
+                            if (!CollisionChecker.intersects(player, lastClickTileX * GamePanel.tileSize, lastClickTileY * GamePanel.tileSize)) {
+                                player.placeTile(lastClickTileX, lastClickTileY, 1, tile, null, placeContext);
+                                if (!player.creative) {
+                                    slot.stack.shrink(1);
+                                    player.hotbarPanel.dirty = true;
+                                }
+                            }
+                        } else if (lastClickTileL1 == Tiles.AIR && selectedItem.L0Placeable) {
+                            player.placeTile(lastClickTileX, lastClickTileY, 0, tile, null, placeContext);
                             if (!player.creative) {
                                 slot.stack.shrink(1);
                                 player.hotbarPanel.dirty = true;
                             }
                         }
-                    } else if (lastClickTileL1 == Tiles.AIR && selectedItem.L0Placeable) {
-                        player.placeTile(lastClickTileX, lastClickTileY, 0, tile, null, placeContext);
-                        if (!player.creative) {
-                            slot.stack.shrink(1);
-                            player.hotbarPanel.dirty = true;
-                        }
                     }
+                    player.hotbarPanel.dirty = true;
+                } else {
+                    System.out.println("No chunk loaded in this position.");
                 }
-                player.hotbarPanel.dirty = true;
-            } else {
-                System.out.println("No chunk loaded in this position.");
             }
-        }
     }
 
     public void performSpecialActions() {
@@ -171,6 +221,7 @@ public class PlayerActions {
             breakingProgress = 0;
             return;
         }
+        if (lastClickTileL1 == null || lastClickTileL0 == null) return;
         TileBreakOnContext ctx = new TileBreakOnContext(player);
         if (ctx.getItemType() == ItemTypes.SPECIAL) {
             selectedCorner1 = new Point(lastClickTileX, lastClickTileY);
@@ -262,11 +313,8 @@ public class PlayerActions {
     }
 
     public double setAngle() {
-        Point mouse = MouseInfo.getPointerInfo().getLocation();
-        Point panel = gp.getLocationOnScreen();
-
-        double mouseX = (mouse.x - panel.x) / GamePanel.scaleX;
-        double mouseY = (mouse.y - panel.y) / GamePanel.scaleY;
+        double mouseX = lastMouseScreenX / GamePanel.scaleX;
+        double mouseY = lastMouseScreenY / GamePanel.scaleY;
 
         double worldMouseX = gp.camX + mouseX;
         double worldMouseY = gp.camY + mouseY;
@@ -325,48 +373,40 @@ public class PlayerActions {
     }
 
     public Point getTilePosOnMouse() {
-        int rawX = MouseInfo.getPointerInfo().getLocation().x;
-        int rawY = MouseInfo.getPointerInfo().getLocation().y;
-
-        int inGamePanelX = rawX - gp.getLocationOnScreen().x;
-        int inGamePanelY = rawY - gp.getLocationOnScreen().y;
-
-        int logicalX = (int) (inGamePanelX / GamePanel.scaleX);
-        int logicalY = (int) (inGamePanelY / GamePanel.scaleY);
-
-        int worldX = logicalX + gp.camX;
-        int worldY = logicalY + gp.camY;
-
-        int tileX = Math.floorDiv(worldX, GamePanel.tileSize);
-        int tileY = Math.floorDiv(worldY, GamePanel.tileSize);
-
-        return new Point(tileX, tileY);
+        return tilePos != null ? tilePos : new Point(0, 0);
     }
     public Point getWorldPosOnMouse() {
-        int rawX = MouseInfo.getPointerInfo().getLocation().x;
-        int rawY = MouseInfo.getPointerInfo().getLocation().y;
-
-        int inGamePanelX = rawX - gp.getLocationOnScreen().x;
-        int inGamePanelY = rawY - gp.getLocationOnScreen().y;
-
-        int logicalX = (int) (inGamePanelX / GamePanel.scaleX);
-        int logicalY = (int) (inGamePanelY / GamePanel.scaleY);
-
-        int worldX = logicalX + gp.camX;
-        int worldY = logicalY + gp.camY;
-
-        return new Point(worldX, worldY);
+        return worldPos != null ? worldPos : new Point(0, 0);
     }
 
     public void update() {
+        //long a = System.nanoTime();
         performSpecialActions();
+        //long b = System.nanoTime();
         loadPositionVariables();
+        //long c = System.nanoTime();
         useAction();
+        //long d = System.nanoTime();
         breakAttackAct();
+        //long e = System.nanoTime();
+        dropAction();
+        //long f = System.nanoTime();
 
         if (keyH.leftClickPressed) breakDelayCount++;
         else breakDelayCount = 0;
         if (keyH.rightClickPressed) useDelayCount++;
         else useDelayCount = 0;
+
+        /*long total = f - a;
+        if (total > 15_000_000) {
+            System.out.println(
+                    "special:" + (b-a)/1000000 + "ms " +
+                            "loadPos:" + (c-b)/1000000 + "ms " +
+                            "use:" + (d-c)/1000000 + "ms " +
+                            "breakAttack:" + (e-d)/1000000 + "ms " +
+                            "drop:" + (f-e)/1000000 + "ms"
+            );
+        }*/
     }
+
 }

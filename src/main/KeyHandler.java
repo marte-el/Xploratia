@@ -19,6 +19,7 @@ public class KeyHandler implements KeyListener, MouseListener {
     public boolean[] hotbarNumbers = new boolean[9];
     public boolean inventoryToggle, mPressed, cPressed, iPressed;
     public boolean escapePressed;
+    public boolean dropPressed;
 
 
     @Override
@@ -102,6 +103,9 @@ public class KeyHandler implements KeyListener, MouseListener {
         if (code == KeyEvent.VK_ESCAPE) {
             escapePressed = true;
         }
+        if (code == KeyBinds.DROP.getCode()) {
+            dropPressed = true;
+        }
 
     }
 
@@ -166,6 +170,9 @@ public class KeyHandler implements KeyListener, MouseListener {
         }
         if (code == KeyEvent.VK_ESCAPE) {
             escapePressed = false;
+        }
+        if (code == KeyBinds.DROP.getCode()) {
+            dropPressed = false;
         }
 
 

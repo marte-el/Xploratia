@@ -1,15 +1,13 @@
 package main;
 
-import entity.Direction;
-import entity.Entity;
-import entity.LivingEntity;
-import entity.ProjectileEntity;
+import entity.*;
 import entity.player.Player;
 import tiles.*;
 import tiles.states.TileStateContext;
 import tiles.states.TileStatesProperties;
 import tiles.states.models.TileModels;
 import util.Hitbox;
+import util.Math2;
 import world.Chunk;
 import world.World;
 
@@ -19,9 +17,11 @@ import java.util.List;
 
 public class CollisionChecker {
     World world;
+
     public CollisionChecker(World world) {
         this.world = world;
     }
+
     @SuppressWarnings("UnnecessaryLocalVariable")
     public static boolean intersects(Entity entity, int worldX, int worldY) {
         int entityLeftAbsX = entity.worldX + entity.colHitbox.x;
@@ -69,9 +69,9 @@ public class CollisionChecker {
         int bottomBorder = Math.max(p1.y, p2.y);
 
         int startChunkX = Math.floorDiv(leftBorder, cSize);
-        int endChunkX   = Math.floorDiv(rightBorder, cSize);
+        int endChunkX = Math.floorDiv(rightBorder, cSize);
         int startChunkY = Math.floorDiv(topBorder, cSize);
-        int endChunkY   = Math.floorDiv(bottomBorder, cSize);
+        int endChunkY = Math.floorDiv(bottomBorder, cSize);
 
         List<Point> result = new ArrayList<>();
         for (int cy = startChunkY; cy <= endChunkY; cy++) {
@@ -121,46 +121,38 @@ public class CollisionChecker {
         int entityRightAbsX = entityLeftAbsX + entity.colHitbox.width;
         int entityUpAbsY = entity.worldY + entity.colHitbox.y;
         int entityDownAbsY = entityUpAbsY + entity.colHitbox.height;
-        List<Chunk> chunks = world.getVisibleChunks();
-        for (Chunk chunk : chunks) {
-            int chunkPixelX = chunk.chunkX * chunk.width * GamePanel.tileSize;
-            int chunkPixelY = chunk.chunkY * chunk.height * GamePanel.tileSize;
 
-            if (entityRightAbsX < chunkPixelX || entityLeftAbsX >= chunkPixelX + chunk.width * GamePanel.tileSize ||
-                    entityDownAbsY < chunkPixelY || entityUpAbsY >= chunkPixelY + chunk.height * GamePanel.tileSize) {
-                continue;
-            }
+        int startTileX = Math.floorDiv(entityLeftAbsX, GamePanel.tileSize);
+        int endTileX   = Math.floorDiv(entityRightAbsX, GamePanel.tileSize);
+        int startTileY = Math.floorDiv(entityUpAbsY, GamePanel.tileSize);
+        int endTileY   = Math.floorDiv(entityDownAbsY, GamePanel.tileSize);
 
-            int startX = Math.max(0, Math.floorDiv(entityLeftAbsX - chunkPixelX, GamePanel.tileSize));
-            int endX = Math.min(chunk.width - 1, Math.floorDiv(entityRightAbsX - chunkPixelX, GamePanel.tileSize));
-            int startY = Math.max(0, Math.floorDiv(entityUpAbsY - chunkPixelY, GamePanel.tileSize));
-            int endY = Math.min(chunk.height - 1, Math.floorDiv(entityDownAbsY - chunkPixelY, GamePanel.tileSize));
+        for (int tx = startTileX; tx <= endTileX; tx++) {
+            for (int ty = startTileY; ty <= endTileY; ty++) {
 
-            for (int x = startX; x <= endX; x++) {
-                for (int y = startY; y <= endY; y++) {
-                    T tile = chunk.getTile(x, y, entity.layer);
+                T tile = world.getTile(tx, ty, entity.layer);
+                if (tile == null) {
+                    continue;
+                }
 
-                    int tileWorldX = chunkPixelX + x * GamePanel.tileSize;
-                    int tileWorldY = chunkPixelY + y * GamePanel.tileSize;
-                    boolean collision;
-                    if (tile.dynamic) {
-                        int meta = chunk.getBlockMeta(x, y, entity.layer);
-                        TileStateContext ctx = TileModels.createContext(tile, meta);
-                        boolean open = ctx.getValue(TileStatesProperties.OPEN);
-                        collision = !open;
-                    } else {
-                        collision = tile.collision;
-                    }
+                boolean collision;
+                if (tile.dynamic) {
+                    int meta = world.getTileMeta(tx, ty, entity.layer);
 
-                    if (collision && intersects(entity, tileWorldX, tileWorldY)) {
-                        return true;
-                    }
+                    TileStateContext ctx = TileModels.createContext(tile, meta);
+                    boolean open = ctx.getValue(TileStatesProperties.OPEN);
+                    collision = !open;
+                } else {
+                    collision = tile.collision || (tile == Tiles.AIR && world.getTileId(tx, ty, 0) == 0);
+                }
+
+                if (collision && intersects(entity, tx * GamePanel.tileSize, ty * GamePanel.tileSize)) {
+                    return true;
                 }
             }
         }
         return false;
     }
-
 
     private int getXY(int w) {
         return Math.floorDiv(w, GamePanel.tileSize)+1;
@@ -170,7 +162,7 @@ public class CollisionChecker {
         int y = Math.floorDiv(wY, GamePanel.tileSize);
         T tile = world.getTile(x, y, 1);
         int meta = world.getTileMeta(x, y, 1);
-        boolean collision = tile.collision;
+        boolean collision = tile.collision || (tile == Tiles.AIR && world.getTileId(x, y, 0) == 0);
 
         if (tile.dynamic) {
             collision = !((Boolean) TileModels.getModel(tile).getState(meta).getValue(TileStatesProperties.OPEN));
@@ -412,6 +404,20 @@ public class CollisionChecker {
         entity.worldY += dyToMove;
         if (checkCollision(entity)) {
             entity.worldY -= dyToMove;
+        }
+    }
+
+    public void moveItemWithCol(ItemEntity entity) {
+        int vx = (int) Math.ceil(entity.vx);
+        int vy = (int) Math.ceil(entity.vy);
+        entity.worldX += vx;
+        if (checkCollision(entity)) {
+            entity.worldX -= vx;
+        }
+
+        entity.worldY += vy;
+        if (checkCollision(entity)) {
+            entity.worldY -= vy;
         }
     }
 

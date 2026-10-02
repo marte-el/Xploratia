@@ -13,6 +13,7 @@ public class KeyBinds {
     public static KeyBindSetting WALK_RIGHT = register("walk_right", KeyEvent.VK_D);
 
     public static KeyBindSetting OPEN_INVENTORY = register("open_inventory", KeyEvent.VK_E);
+    public static KeyBindSetting DROP = register("drop", KeyEvent.VK_Q);
     public static KeyBindSetting SAVE_WORLD = register("save_world", KeyEvent.VK_J);
 
     public static KeyBindSetting FIRST_HOTBAR_SLOT = register("first_hotbar_slot", KeyEvent.VK_1);

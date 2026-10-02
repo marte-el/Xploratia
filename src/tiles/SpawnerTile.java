@@ -7,6 +7,7 @@ import items.ItemTypes;
 import org.jetbrains.annotations.Nullable;
 import tiles.states.TileStateContext;
 import tiles.states.models.TileModels;
+import tiles.tile_entities.OneMobSpawnerTileEntity;
 import tiles.tile_entities.SpawnerTileEntity;
 import tiles.states.BooleanProperty;
 import tiles.states.TileStatesProperties;
@@ -29,7 +30,8 @@ public class SpawnerTile extends Tile {
         super.place(player, tileX, tileY, layer, new TileStateContext(this).setValue(TileStatesProperties.ACTIVE, false), placeContext, entityType);
         World world = player.getWorld();
         Chunk chunk = world.getChunkIn(tileX, tileY);
-        chunk.tileEntityManager.addTileEntity(new SpawnerTileEntity(tileX, tileY, layer, entityType, world));
+        SpawnerTileEntity te = new SpawnerTileEntity(tileX, tileY, layer, entityType, world);
+        if (!te.toRemove) chunk.tileEntityManager.addTileEntity(te);
     }
 
     @Override

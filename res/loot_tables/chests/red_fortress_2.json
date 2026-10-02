@@ -1,0 +1,25 @@
+{
+  "pools": [
+    {
+      "rolls": {"min": 4, "max": 6},
+      "entries": [
+        {"item_name": "red_bricks", "weight": 2, "max": 15, "min": 8},
+        {"item_name": "arrow", "weight": 12, "max": 12, "min": 6},
+        {"item_name": "stick", "weight": 2, "max": 11, "min": 4},
+        {"item_name": "plant_fiber", "weight": 1, "max": 10, "min": 3},
+        {"item_name": "rope", "weight": 3, "max": 4, "min": 1},
+        {"item_name": "iron_ingot", "weight": 4, "max": 6, "min": 2},
+        {"item_name": "NanO", "weight": 4, "max": 0, "min": 0}
+      ]
+    },
+    {
+      "rolls": {"min": 2, "max": 2},
+      "entries": [
+        {"item_name": "iron_pickaxe", "weight": 4, "max": 1, "min": 1},
+        {"item_name": "stone_pickaxe", "weight": 2, "max": 1, "min": 1},
+        {"item_name": "bow", "weight": 6, "max": 1, "min": 1},
+        {"item_name": "NanO", "weight": 2, "max": 0, "min": 0}
+      ]
+    }
+  ]
+}

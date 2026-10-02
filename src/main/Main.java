@@ -1,14 +1,18 @@
 package main;
 
+import HUD.BossBar;
+import HUD.BossBarManager;
 import HUD.HotbarPanel;
 import HUD.crafting.Recipes;
 import HUD.main_menu.CreateGamePanel;
+import HUD.main_menu.LoadingGameMenu;
 import HUD.main_menu.MainMenuPanel;
 import HUD.main_menu.PlayMenu;
 import HUD.main_menu.options.InGameOptionsPanel;
 import HUD.main_menu.options.KeyBindsPanel;
 import HUD.main_menu.options.OptionsPanel;
 import HUD.main_menu.options.PauseGamePanel;
+import audio.MusicManager;
 import entity.player.SpawnPointsPanel;
 import items.tags.ItemTagsProvider;
 import tiles.Tiles;
@@ -37,10 +41,15 @@ public class Main {
     public static PlayMenu playMenu;
     public static InGameOptionsPanel inGameOptionsPanel;
     public static PauseGamePanel pauseGamePanel;
+    public static LoadingGameMenu loadingGameMenu;
     static HotbarPanel hotbarPanel;
     static SpawnPointsPanel spawnPointsPanel;
     // VM opt: -Dsun.java2d.opengl=true
     public static JLayeredPane layeredPane;
+
+    // Audio
+    static MusicManager music = new MusicManager();
+
     public static void main(String[] args) {
         Math2.init();
         System.setProperty("sun.java2d.d3d", "true");
@@ -54,7 +63,7 @@ public class Main {
         ItemTagsProvider.init();
         Recipes.init();
         try {
-            Class.forName("util.loot_tables.ChestLootTables");
+            Class.forName("util.loot_tables.chests.ChestLootTables");
             Class.forName("world.wldgen.structure.StructuresGenerationManager");
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
@@ -84,6 +93,8 @@ public class Main {
         layeredPane.add(inGameOptionsPanel, Integer.valueOf(5));
         pauseGamePanel = new PauseGamePanel();
         layeredPane.add(pauseGamePanel, Integer.valueOf(5));
+        loadingGameMenu = new LoadingGameMenu();
+        layeredPane.add(loadingGameMenu, Integer.valueOf(5));
 
         window.setTitle("2D game | Version: ");
         window.setSize(GamePanel.screenWidth, GamePanel.screenHeight);
@@ -110,12 +121,16 @@ public class Main {
         window.pack();
         window.setVisible(true);
 
+        music.startThread();
     }
     public static void initGame(World world, String name) {
 
         // ----- HOTBAR PANEL -----
         hotbarPanel = world.player.hotbarPanel;
         layeredPane.add(hotbarPanel, Integer.valueOf(1));
+        // ----- BOSS BAR PANEL -----
+        layeredPane.add(world.player.bossBarManager, Integer.valueOf(2));
+        world.player.bossBarManager.setBounds((gamePanel.getWidth()/2)-244, (gamePanel.getHeight()/2)-300, 488, 500);
         // ----- Inventory -----
         layeredPane.add(world.player.inventoryPanel, Integer.valueOf(2));
         world.player.inventoryPanel.setBounds((gamePanel.getWidth()/2)-244, (gamePanel.getHeight()/2)-300, 488, 500);
@@ -140,6 +155,8 @@ public class Main {
     public static void stopGame(World world) {
         // ----- HOTBAR PANEL -----
         layeredPane.remove(hotbarPanel);
+        // ----- BOSS BAR PANEL -----
+        layeredPane.remove(world.player.bossBarManager);
         // ----- Inventory -----
         layeredPane.remove(world.player.inventoryPanel);
         // ----- Crafting Panel -----
@@ -195,6 +212,10 @@ public class Main {
         gamePanel.setBounds(0, 0, w, h);
         if (gamePanel.world != null) {
             if (hotbarPanel != null) hotbarPanel.setBounds((w/2) - 240, h - 150, 480, 64);
+            if (gamePanel.world.player.bossBarManager != null) {
+                BossBarManager b = gamePanel.world.player.bossBarManager;
+                b.setBounds((w-b.getWidth())/2, 20, b.getWidth(), b.getHeight());
+            }
             if (gamePanel.world.player.inventoryPanel != null){
                 JPanel keyHints = gamePanel.world.player.inventoryPanel.keyHints;
                 keyHints.setBounds(w - keyHints.getWidth() - 20, h - keyHints.getHeight() - 15, keyHints.getWidth(), keyHints.getHeight());
@@ -234,6 +255,9 @@ public class Main {
         if (pauseGamePanel != null) {
             pauseGamePanel.setBounds(0, 0, w, h);
             pauseGamePanel.repositionComponents();
+        }
+        if (loadingGameMenu != null) {
+            loadingGameMenu.setBounds(0, 0, w, h);
         }
 
     }

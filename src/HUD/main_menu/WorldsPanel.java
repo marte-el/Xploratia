@@ -38,6 +38,7 @@ public class WorldsPanel extends JPanel {
                 }
                 menu.close();
                 Main.initGame(world, wb.worldName);
+                Main.loadingGameMenu.open();
             }
 
             @Override
