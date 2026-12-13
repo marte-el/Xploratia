@@ -32,7 +32,7 @@ public class Player extends LivingEntity {
     public int screenX;
     public int screenY;
     public PlayerActions playerAct;
-    public boolean creative = true;
+    public boolean creative = false;
     public final int mobCap = 15;
     public int mobCount;
     public boolean onChestInv = false;

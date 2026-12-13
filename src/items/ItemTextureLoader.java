@@ -73,7 +73,12 @@ public class ItemTextureLoader {
     public static BufferedImage ONE_MOB_SPAWNER = loadSimCube(Items.ONE_MOB_SPAWNER, Items.SPAWNER);
 
     public static BufferedImage BONES = load(Items.BONE);
+    public static BufferedImage SKELETON_KING_SKULL = load(Items.SKELETON_KING_SKULL);
+    public static BufferedImage ZOMBIE_KING_SKULL = load(Items.ZOMBIE_KING_SKULL);
     public static BufferedImage PORTAL = load(Items.PORTAL);
+    public static BufferedImage BLUE_GRASS = loadTopBottomCube(Items.BLUE_GRASS);
+    public static BufferedImage BLUE_BRICKS = loadSimCube(Items.BLUE_BRICKS);
+    public static BufferedImage UNBREAKABLE_BLUE_BRICKS = loadSimCube(Items.UNBREAKABLE_BLUE_BRICKS, Items.BLUE_BRICKS);
 
     private static <I extends Item> BufferedImage load(I item) {
         BufferedImage im = null;
@@ -118,7 +123,7 @@ public class ItemTextureLoader {
     }
 
     private static <I extends Item> BufferedImage loadTopBottomCube(I item) {
-        BufferedImage im = CubeIsoRenderer.renderTopBottomCube(256, "/tiles/" + item.name + ".png", "/tiles/" + item.name + "_side.png");
+        BufferedImage im = CubeIsoRenderer.renderTopBottomCube(256, "/tiles/" + item.name + ".png", "/items/" + item.name + "_side.png");
         textures.put(item, im);
         return im;
     }

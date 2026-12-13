@@ -23,7 +23,7 @@ public class Fortress extends CompoundStructure {
     public static final ConnectedStructurePiece THREE_CROSSING_CORRIDOR = registerPiece(StructureCreator.load("structure/fortress/three_crossing_corridor"), createConnection(5, 0, 3, FacingDir.NORTH, ConnectionType.F_3WIDE, Tiles.BRICKS).setBoth(), createConnection(12, 5, 3, FacingDir.EAST, ConnectionType.F_3WIDE, Tiles.BRICKS).setBoth(), createConnection(0, 5, 3, FacingDir.WEST, ConnectionType.F_3WIDE, Tiles.BRICKS).setBoth());
     public static final ConnectedStructurePiece ROOM = registerPiece((StructureCreator.load("structure/fortress/room")), createConnection(3, 0, 3, FacingDir.NORTH , ConnectionType.F_3WIDE, Tiles.BRICKS).setBoth(), createConnection(0, 3, 3, FacingDir.WEST , ConnectionType.F_3WIDE, Tiles.BRICKS).setBoth());
     public static final ConnectedStructurePiece SPAWNER_ROOM = registerPiece((StructureCreator.load("structure/fortress/spawner_room")), createConnection(4, 7, 3, FacingDir.SOUTH , ConnectionType.F_3WIDE, Tiles.BRICKS).setEntrance());
-
+    public static final ConnectedStructurePiece FINAL_ROOM = registerFinalPiece((StructureCreator.load("structure/fortress/final_room")), createConnection(4, 7, 3, FacingDir.SOUTH , ConnectionType.F_3WIDE, Tiles.BRICKS).setEntrance());
     static int maxPieces = 15;
 
 
@@ -115,9 +115,75 @@ public class Fortress extends CompoundStructure {
                 if (!gen) conn.setHasToFill();
             }
         }
+
+        Queue<Point> allLocations = new LinkedList<>(pieces.keySet());
+        setFinalPiece(random, pieces, allLocations);
         long tf = System.currentTimeMillis() - timeO;
         //System.out.println("time to gen structure: " + tf);
         return new GeneratedCompoundStructure(pieces);
+    }
+    public static void setFinalPiece(Random random, Map<Point, ConnectedStructurePiece> pieces, Queue<Point> toProcess) {
+        boolean placed = false;
+        ConnectedStructurePiece current;
+        while (!toProcess.isEmpty()) {
+
+            Point currentLoc = toProcess.poll();
+            current = pieces.get(currentLoc);
+
+            if (current == null) continue;
+            for (PossibleStructureConnection conn : current.possibleConnections) {
+                if (conn.isConnected()) continue;
+
+                ConnectedStructurePiece finalPiece = FINAL_ROOM.copy();
+                List<PossibleStructureConnection> shuffledPieceConnections = new ArrayList<>(finalPiece.possibleConnections);
+                Collections.shuffle(shuffledPieceConnections, random);
+
+                PossibleStructureConnection finalRoomConnection = finalPiece.possibleConnections.stream().filter(currentConn -> {
+                    return currentConn.type == conn.type && currentConn.isEntrance();
+                }).findFirst().orElse(null);
+
+                if (finalRoomConnection == null) {
+                    conn.setHasToFill();
+                    continue;
+                }
+
+                for (int i = 0; i < 4; i++) {
+                    FacingDir rotatedFacing = FacingDir.rotateClockWay(finalRoomConnection.facing, i); // barato, primero
+                    if (!FacingDir.areInverted(rotatedFacing, conn.facing)) continue; // descarta sin rotar nada
+
+                    ConnectedStructurePiece rotatedRandomPiece = finalPiece.rotate(i); // solo si vale la pena
+
+
+                    PossibleStructureConnection rotatedConn = rotatedRandomPiece.possibleConnections.stream()
+                            .filter(c -> c.type == finalRoomConnection.type && c.isEntrance() && FacingDir.areInverted(c.facing, conn.facing))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (rotatedConn == null) continue;
+
+                    Point newPos = new Point(
+                            currentLoc.x + conn.offset.x - rotatedConn.offset.x,
+                            currentLoc.y + conn.offset.y - rotatedConn.offset.y
+                    );
+                    rotatedRandomPiece.boundingBox.setRelativePos(newPos.x, newPos.y);
+                    boolean canGenerate = true;
+                    for (Map.Entry<Point, ConnectedStructurePiece> entry : pieces.entrySet()) {
+                        if (CollisionChecker.boundingBoxesIntersecting(entry.getValue().boundingBox, rotatedRandomPiece.boundingBox) && entry.getValue() != current) {
+                            canGenerate = false;
+                            break;
+                        }
+                    }
+                    if (!canGenerate) continue;
+                    conn.setIsConnected();
+                    rotatedConn.setIsConnected();
+                    pieces.put(newPos, rotatedRandomPiece);
+                    toProcess.add(newPos);
+                    placed = true;
+                    return;
+
+                }
+            }
+        }
     }
 
 

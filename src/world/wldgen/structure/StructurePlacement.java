@@ -47,7 +47,7 @@ public class StructurePlacement {
                 List<StructurePlacement> list = new ArrayList<>();
                 list.add(this);
                 wld.structuresToGenerate.put(p, list);
-                System.out.println(p.x + " " + p.y);
+                System.out.println(generator.name + " " + p.x + " " + p.y);
             }
         }
 

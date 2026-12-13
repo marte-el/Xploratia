@@ -41,6 +41,10 @@ public class TileModels {
     public static TileModel<LimitedSpawnerTile> LIMITED_SPAWNER = create(Tiles.LIMITED_SPAWNER, "spawner");
     public static SimpleTileModel RED_BRICKS = createSimple(Tiles.RED_BRICKS, "red_bricks");
     public static TileModel<OneMobSpawnerTile> ONE_MOB_SPAWNER = create(Tiles.ONE_MOB_SPAWNER, "spawner");
+    public static SimpleTileModel PORTAL = createSimple(Tiles.PORTAL, "portal");
+    public static SimpleTileModel BLUE_GRASS = createSimple(Tiles.BLUE_GRASS, "blue_grass");
+    public static SimpleTileModel BLUE_BRICKS = createSimple(Tiles.BLUE_BRICKS, "blue_bricks");
+    public static SimpleTileModel UNBREAKABLE_BLUE_BRICKS = createSimple(Tiles.UNBREAKABLE_BLUE_BRICKS, "blue_bricks");
 
     private static <T extends Tile> TileModel<T> create(T tile, String name) {
         TileModel<T> tm = new TileModel<>(tile, name);

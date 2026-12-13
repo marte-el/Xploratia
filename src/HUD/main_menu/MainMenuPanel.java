@@ -55,6 +55,11 @@ public class MainMenuPanel extends JPanel implements MenuPanel {
                         setVisible(false);
                         isOnMainMenu = false;
                     }
+                    case HOW_TO_PLAY -> {
+                        Main.howToPlayPanel.open();
+                        setVisible(false);
+                        isOnMainMenu = false;
+                    }
                 }
             }
 
@@ -95,7 +100,8 @@ public class MainMenuPanel extends JPanel implements MenuPanel {
         components.get(Components.PLAY).setBounds(w/2 - btnW/2, h/2 - 140, btnW, btnH);
         components.get(Components.CREATE_GAME).setBounds(w/2 - btnW/2, h/2 - 60, btnW, btnH);
         components.get(Components.OPTIONS).setBounds(w/2 - btnW/2, h/2 + 20, btnW, btnH);
-        components.get(Components.QUIT_GAME).setBounds(w/2 - btnW/2, h/2 + 100, btnW, btnH);
+        components.get(Components.HOW_TO_PLAY).setBounds(w/2 - btnW/2, h/2 + 100, btnW, btnH);
+        components.get(Components.QUIT_GAME).setBounds(w/2 - btnW/2, h/2 + 180, btnW, btnH);
 
         repaint();
     }
@@ -111,6 +117,7 @@ public class MainMenuPanel extends JPanel implements MenuPanel {
         components.put(Components.PLAY, new Button(Components.PLAY, null));
         components.put(Components.CREATE_GAME, new Button(Components.CREATE_GAME, null));
         components.put(Components.OPTIONS, new Button(Components.OPTIONS, null));
+        components.put(Components.HOW_TO_PLAY, new Button(Components.HOW_TO_PLAY, null));
         components.put(Components.QUIT_GAME, new Button(Components.QUIT_GAME, null));
     }
 

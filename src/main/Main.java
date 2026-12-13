@@ -4,10 +4,7 @@ import HUD.BossBar;
 import HUD.BossBarManager;
 import HUD.HotbarPanel;
 import HUD.crafting.Recipes;
-import HUD.main_menu.CreateGamePanel;
-import HUD.main_menu.LoadingGameMenu;
-import HUD.main_menu.MainMenuPanel;
-import HUD.main_menu.PlayMenu;
+import HUD.main_menu.*;
 import HUD.main_menu.options.InGameOptionsPanel;
 import HUD.main_menu.options.KeyBindsPanel;
 import HUD.main_menu.options.OptionsPanel;
@@ -42,6 +39,7 @@ public class Main {
     public static InGameOptionsPanel inGameOptionsPanel;
     public static PauseGamePanel pauseGamePanel;
     public static LoadingGameMenu loadingGameMenu;
+    public static HowToPlayPanel howToPlayPanel;
     static HotbarPanel hotbarPanel;
     static SpawnPointsPanel spawnPointsPanel;
     // VM opt: -Dsun.java2d.opengl=true
@@ -95,6 +93,8 @@ public class Main {
         layeredPane.add(pauseGamePanel, Integer.valueOf(5));
         loadingGameMenu = new LoadingGameMenu();
         layeredPane.add(loadingGameMenu, Integer.valueOf(5));
+        howToPlayPanel = new HowToPlayPanel();
+        layeredPane.add(howToPlayPanel, Integer.valueOf(6));
 
         window.setTitle("2D game | Version: ");
         window.setSize(GamePanel.screenWidth, GamePanel.screenHeight);
@@ -258,6 +258,9 @@ public class Main {
         }
         if (loadingGameMenu != null) {
             loadingGameMenu.setBounds(0, 0, w, h);
+        }
+        if (howToPlayPanel != null) {
+            howToPlayPanel.setBounds(0, 0, w, h);
         }
 
     }

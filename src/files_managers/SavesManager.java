@@ -31,8 +31,8 @@ public class SavesManager {
         Files.createDirectories(folder);
 
         String dbPath = folder.resolve("chunks.db").toString();
-        copy("/final_world/final_world.db", folder.resolve("final_world.db"));
-        World newWorld = new World(gp, seed, dbPath);
+
+        World newWorld = new World(gp, seed, dbPath, name);
 
         Path dataFile = folder.resolve("data.gam");
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -63,6 +63,12 @@ public class SavesManager {
         return sorted;
     }
 
+    public static FinalWorld getFinalWorld(String path) {
+        Path folder = Path.of("saves/" + path);
+        String dbFinalWldPath = folder.resolve("final_world.db").toString();
+        return new FinalWorld(Main.gamePanel, dbFinalWldPath, path);
+    }
+
     public static World getWorldAtPath(String path) throws IOException {
         Path folder = Path.of("saves/" + path);
 
@@ -80,8 +86,8 @@ public class SavesManager {
         World world;
 
         switch (type) {
-            case NORMAL -> world = new World(Main.gamePanel, seed, dbPath);
-            case FINAL -> world = new FinalWorld(Main.gamePanel, seed, dbFinalWldPath);
+            case NORMAL -> world = new World(Main.gamePanel, seed, dbPath, path);
+            case FINAL -> world = new FinalWorld(Main.gamePanel, dbFinalWldPath, path);
             case null -> throw new IllegalStateException("Data file has no world type");
         }
 
@@ -91,6 +97,17 @@ public class SavesManager {
         world.getPlayer().loadP(disPlayer);
         return world;
     }
+
+    public static void copyDimension(String name) {
+        Path folder = Path.of("saves/" + name);
+        boolean flag;
+        Path file = folder.resolve("final_world.db");
+
+        flag = Files.exists(file);
+
+        if (!flag) copy("/final_world/final_world.db", folder.resolve("final_world.db"));
+    }
+
     public static void saveWorld(World world, String name) throws IOException {
         world.chunkStorage.saveChunks(world.chunks);
         Path folder = Path.of("saves/" + name);

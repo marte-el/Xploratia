@@ -51,7 +51,7 @@ public class Inventory {
             int amount = dis.readInt();
             stacks[i] = new ItemStack(itemName, amount);
         }
-        addItemStack("one_mob_spawner", 1);
+        addItemStack("bed", 1);
         /* Building Kit
         addItemStack("grass", 1);
         addItemStack("red_bricks", 1);

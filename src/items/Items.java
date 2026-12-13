@@ -69,6 +69,12 @@ public class Items {
     public static Item SKELETON_KING_SKULL = registerItem(44, new Item("skeleton_king_skull", new Item.Properties().setMaxStack(1).setType(ItemTypes.ITEM)));
 
     public static PortalItem PORTAL = registerItem(45, new PortalItem());
+    public static Item ZOMBIE_KING_SKULL = registerItem(46, new Item("zombie_king_skull", new Item.Properties().setMaxStack(1).setType(ItemTypes.ITEM)));
+
+    public static TileItem<Tile> BLUE_GRASS = registerSimpleTileItem(47, Tiles.BLUE_GRASS);
+    public static TileItem<Tile> BLUE_BRICKS = registerSimpleTileItem(48, Tiles.BLUE_BRICKS);
+    public static TileItem<Tile> UNBREAKABLE_BLUE_BRICKS = registerSimpleTileItem(49, Tiles.UNBREAKABLE_BLUE_BRICKS);
+
 
     public static <I extends Item> I registerItem(int id, I item) {
         return Registry.registerItem(id, item.name, item);

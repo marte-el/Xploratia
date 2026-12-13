@@ -2,6 +2,7 @@ package main;
 
 import entity.*;
 import entity.player.Player;
+import files_managers.SavesManager;
 import tiles.*;
 import tiles.states.TileStateContext;
 import tiles.states.TileStatesProperties;
@@ -144,6 +145,9 @@ public class CollisionChecker {
                     collision = !open;
                 } else {
                     collision = tile.collision || (tile == Tiles.AIR && world.getTileId(tx, ty, 0) == 0);
+                }
+                if (tile == Tiles.PORTAL && intersects(entity, tx * GamePanel.tileSize, ty * GamePanel.tileSize)) {
+                    world.getGp().changeDimension(SavesManager.getFinalWorld(world.getName()));
                 }
 
                 if (collision && intersects(entity, tx * GamePanel.tileSize, ty * GamePanel.tileSize)) {

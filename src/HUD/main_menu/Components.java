@@ -17,6 +17,7 @@ public enum Components {
     CONFIRM_AND_CREATE_WORLD("Confirm and Create World", new Color(20, 200, 20)),
     CANCEL("Cancel", new Color(198, 1, 1)),
     RESUME_GAME("Resume Game", new Color(20, 200, 20)),
+    HOW_TO_PLAY("How To Play", new Color(200, 200, 50)),
     SAVE_AND_QUIT("Save & Quit to Main Menu", new Color(198, 1, 1));
 
     public final String name;

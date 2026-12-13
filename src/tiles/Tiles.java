@@ -34,6 +34,9 @@ public class Tiles {
 
     public static OneMobSpawnerTile ONE_MOB_SPAWNER;
     public static PortalTile PORTAL;
+    public static Tile BLUE_GRASS;
+    public static Tile BLUE_BRICKS;
+    public static Tile UNBREAKABLE_BLUE_BRICKS;
 
     public static void init() {
         AIR = register(0, "air", new Air(TileBehavior.Properties.of()
@@ -126,6 +129,28 @@ public class Tiles {
                 .correctTool(ItemTypes.PICKAXE)));
         ONE_MOB_SPAWNER = register(21, "one_mob_spawner", new OneMobSpawnerTile());
         PORTAL = register(22, "portal", new PortalTile());
+        BLUE_GRASS = register(23, "blue_grass", new Tile(TileBehavior.Properties.of()
+                .hardness(3f)
+                .hasCollision()
+                .L0Placeable()
+                .L1Placeable()
+                .simple()
+                .correctTool(ItemTypes.AXE)));
+        UNBREAKABLE_BLUE_BRICKS = register(24, "unbreakable_blue_bricks", new Tile(TileBehavior.Properties.of()
+                .hardness(-1f)
+                .hasCollision()
+                .L0Placeable()
+                .L1Placeable()
+                .simple()
+                .correctTool(ItemTypes.PICKAXE)));
+        BLUE_BRICKS = register(25, "blue_bricks", new Tile(TileBehavior.Properties.of()
+                .hardness(10f)
+                .hasCollision()
+                .L0Placeable()
+                .L1Placeable()
+                .simple()
+                .requiresCorrectToolForDrops()
+                .correctTool(ItemTypes.PICKAXE)));
     }
 
     public static <T extends Tile> T getTile(String id) {

@@ -18,7 +18,7 @@ public class Zombie extends LivingEntity {
     int viewRangePix;
 
     public Zombie(World world) {
-        super(world, "Zombie");
+        super(world, "zombie");
 
         this.pathFinder = new PathFinder(world);
         defaultSpeed = 2;
@@ -83,6 +83,7 @@ public class Zombie extends LivingEntity {
 
     @Override
     public void update() {
+        super.update();
         int tileSize = GamePanel.tileSize;
         int dx = world.getPlayer().worldX - worldX;
         int dy = world.getPlayer().worldY - worldY;

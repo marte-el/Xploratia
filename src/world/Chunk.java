@@ -130,7 +130,7 @@ public class Chunk implements Serializable {
 
         bg2.dispose();
 
-        // Atomic swap — render thread only ever sees a fully-drawn buffer
+        // Atomic swap — render thread only ever sees a fully drawn buffer
         BufferedImage old = buffer;
         buffer = newBuffer;
         releaseBuffer(old);

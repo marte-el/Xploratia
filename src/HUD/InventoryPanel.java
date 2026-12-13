@@ -133,7 +133,7 @@ public class InventoryPanel extends JPanel {
         }
 
         player.createModel();
-        g2.drawImage(player.down1, 232, 10, 128, 128, null);
+        g2.drawImage(player.down1, 206, 10, 128, 128, null);
 
         updatePickedItemIm();
         if (!picked.isEmpty()) {

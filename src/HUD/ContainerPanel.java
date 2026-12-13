@@ -202,6 +202,7 @@ public class ContainerPanel extends JPanel {
                     firstEmpty = i;
                 }
             }
+            if (firstEmpty == -1) return;
             slots[firstEmpty].stack.setItem(item);
             slots[firstEmpty].stack.setAmount(amount);
         }

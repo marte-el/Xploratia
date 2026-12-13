@@ -4,8 +4,8 @@ import main.GamePanel;
 
 public class FinalWorld extends World {
 
-    public FinalWorld(GamePanel gp, long seed, String dbPath) {
-        super(gp, seed, dbPath);
+    public FinalWorld(GamePanel gp, String dbPath, String name) {
+        super(gp, 0, dbPath, name);
     }
 
     public FinalWorld(GamePanel gp) {

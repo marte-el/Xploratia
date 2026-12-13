@@ -1,0 +1,25 @@
+{
+  "possibilities": [
+    {
+      "items_required": [
+        {
+          "item": "#logs",
+          "amount": 4
+        },
+        {
+          "item": "#planks",
+          "amount": 12
+        },
+        {
+          "item": "rope",
+          "amount": 4
+        },
+        {
+          "item": "plant_fiber",
+          "amount": 15
+        }
+      ],
+      "result_amount": 1
+    }
+  ]
+}

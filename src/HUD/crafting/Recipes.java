@@ -31,6 +31,9 @@ public class Recipes {
     public static CraftingRecipe CHESTPLATE;
     public static CraftingRecipe PANTS;
     public static CraftingRecipe BOOTS;
+    public static CraftingRecipe BED;
+    public static CraftingRecipe DOOR;
+    public static CraftingRecipe PORTAL;
 
     public static void init() {
         OAK_PLANKS = register(Items.OAK_PLANKS);
@@ -61,6 +64,9 @@ public class Recipes {
         IRON_AXE = register(Items.IRON_AXE);
         IRON_KNIFE = register(Items.IRON_KNIFE);
         SCISSORS = register(Items.SCISSORS);
+        BED = register(Items.BED);
+        DOOR = register(Items.DOOR);
+        PORTAL = register(Items.PORTAL);
 
     }
 

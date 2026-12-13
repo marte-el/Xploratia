@@ -76,7 +76,6 @@ public class GamePanel extends JPanel implements Runnable {
     public void startGameThread(World world) {
         paused = false;
         this.world = world;
-        this.finalDimension = new FinalWorld(Main.gamePanel, world.seed, world.pathToChunks.getParent().resolve("final_world.db").toString());
         running = true;
         maxScreenCol = Settings.viewDistance.getValue(); //28
         maxScreenRow = (int) Math.round(Settings.viewDistance.getValue()*((double)4/7)); //16
@@ -90,11 +89,30 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(world.player.keyH);
         this.addMouseListener(world.player.keyH);
         requestFocusInWindow();
-        this.normalWorld = world;
+        switch (world.getType()) {
+            case NORMAL -> this.normalWorld = world;
+            case FINAL -> this.finalDimension = (FinalWorld) world;
+        }
+        this.world = world;
+    }
+
+    public void changeDimension(World world) {
+        this.world = world;
+        colChecker = new CollisionChecker(world);
+        world.setChunksThread();
+        world.drawChunksThread.start();
+        this.addKeyListener(world.player.keyH);
+        this.addMouseListener(world.player.keyH);
+        requestFocusInWindow();
+        switch (world.getType()) {
+            case NORMAL -> this.normalWorld = world;
+            case FINAL -> this.finalDimension = (FinalWorld) world;
+        }
         this.world = world;
     }
 
     public void stopGameThread() {
+
         Main.stopGame(world);
         world.drawChunksThread.interrupt();
         this.removeKeyListener(world.player.keyH);

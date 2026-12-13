@@ -1,6 +1,11 @@
 package items;
 
 import entity.LivingEntity;
+import entity.player.Player;
+import files_managers.SavesManager;
+import tiles.Tiles;
+
+import java.awt.*;
 
 public class PortalItem extends Item implements UsableItem {
 
@@ -16,7 +21,11 @@ public class PortalItem extends Item implements UsableItem {
 
     @Override
     public void use(LivingEntity entity) {
-
+        if (entity instanceof Player pl) {
+            Point pos = pl.getTilePos();
+            pl.placeTile(pos.x, pos.y, 1, Tiles.PORTAL, null, null);
+            SavesManager.copyDimension(pl.getWorld().getGp().worldName);
+        }
     }
 
     @Override

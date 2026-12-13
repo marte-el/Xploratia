@@ -47,6 +47,11 @@ public class World {
     public Map<Point, List<StructurePlacement>> structuresToGenerate = new HashMap<>();
     public List<Chunk> visibleChunks = new ArrayList<>();
     public Path pathToChunks;
+    public String name;
+
+    public String getName() {
+        return name;
+    }
 
     public StructurePlacement getPlacementOfGeneratorInChunk(StructureGeneration generator, Chunk chunk) {
         List<StructurePlacement> list = structuresToGenerate.get(new Point(chunk.chunkX, chunk.chunkY));
@@ -65,7 +70,8 @@ public class World {
         return null;
     }
 
-    public World(GamePanel gp, long seed, String dbPath) {
+    public World(GamePanel gp, long seed, String dbPath, String name) {
+        this.name = name;
         this.gp = gp;
         this.seed = seed;
         this.chestLootTablesSeed = seed * (43939164263L ^ seed);
@@ -79,7 +85,7 @@ public class World {
         this.gp = gp;
     }
 
-    public Chunk generateChunk(int chunkX, int chunkY) {
+    /*public Chunk generateChunk(int chunkX, int chunkY) {
         int[] data = new int[32 * 32 * 2];
         int[] meta = new int[32 * 32 * 2];
         Chunk chunk = new Chunk(chunkX, chunkY, 32, 32, 2, defaultPalette, data, meta, gp);
@@ -91,8 +97,8 @@ public class World {
             }
         }
         return chunk;
-    }
-    /*public Chunk generateChunk(int chunkX, int chunkY) {
+    }*/
+    public Chunk generateChunk(int chunkX, int chunkY) {
         int[] data = new int[32 * 32 * 2];
         int[] meta = new int[32 * 32 * 2];
         Chunk chunk = new Chunk(chunkX, chunkY, 32, 32, 2, defaultPalette, data, meta, gp);
@@ -117,8 +123,11 @@ public class World {
         TreeGeneration.generateTrees(chunk, this);
         StructuresGenerationManager.generateStructuresInChunk(chunk);
 
+
         return chunk;
-    }*/
+    }
+
+
 
     public void setChunksThread() {
         drawChunksThread = new Thread(() -> {
@@ -559,7 +568,7 @@ public class World {
 
         for (int x = startChunkX; x <= endChunkX; x++) {
             for (int y = startChunkY; y <= endChunkY; y++) {
-                if (x > 1 || x < -1 || y > 1 || y < -1) continue;
+                //if (x > 1 || x < -1 || y > 1 || y < -1) continue;
                 Chunk c = getChunkAt(x, y);
                 if (c == null) {
                     c = generateChunk(x, y);

@@ -31,6 +31,14 @@ public class GameImages {
     public static BufferedImage arrow_right = setup("arrow_right", 30);
 
     public static BufferedImage world_background = setStone();
+
+    public static BufferedImage[] how_to_play = new BufferedImage[5];
+    public static BufferedImage htp1 = howToPlaySetup("first", 0);
+    public static BufferedImage htp2 = howToPlaySetup("second", 1);
+    public static BufferedImage htp3 = howToPlaySetup("third", 2);
+    public static BufferedImage htp4 = howToPlaySetup("fourth", 3);
+    //public static BufferedImage htp5 = howToPlaySetup("fifth", 4);
+
     private static BufferedImage setStone() {
         BufferedImage raw = TileModels.STONE.getImage(new TileStateContext(Tiles.STONE));
         BufferedImage result = new BufferedImage(GamePanel.tileSize, GamePanel.tileSize, Transparency.TRANSLUCENT);
@@ -41,6 +49,30 @@ public class GameImages {
         return result;
     }
 
+    private static BufferedImage howToPlaySetup(String type, int index) {
+        BufferedImage scaled = new BufferedImage(640, 338, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = scaled.createGraphics();
+
+        String location = "how_to_play/images/" + type + ".png";
+
+        InputStream is = TileModel.class.getClassLoader().getResourceAsStream(location);
+
+        if (is == null) {
+            System.err.println("Image location resource not found → " + location);
+            return null;
+        }
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.drawImage(ImageIO.read(is), 0, 0, 640, 338, null);
+            g2.dispose();
+            how_to_play[index] = scaled;
+        } catch (Exception e) {
+            System.out.println("Can't load Image: " + location);
+        }
+
+        return scaled;
+    }
 
     private static BufferedImage breakingSetup(int type) {
         BufferedImage scaled = new BufferedImage(32, 32, Transparency.TRANSLUCENT);

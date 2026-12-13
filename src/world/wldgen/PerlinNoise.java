@@ -48,7 +48,7 @@ public class PerlinNoise {
     }
 
     private static float fade(float t) {
-        // 6x^5 - 15x^4 + 10x*3
+        // 6x^5 - 15x^4 + 10x^3
         return t * t * t * (t * (t * 6 - 15) + 10);
     }
 
